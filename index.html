@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PintarSD" />
+  <meta name="theme-color" content="#0ea5e9" id="meta-theme-color" />
+  <title>PintarSD — Aplikasi Belajar Anak SD (Kelas 1–6)</title>
+
+  <!-- Inline SVG Favicon & Apple Touch Icon (100% Offline) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8E%92%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8E%92%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% SELF-CONTAINED, NO CDN)
+       ========================================================================= */
+    :root {
+      --bg: #f0f9ff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-soft: #e0f2fe;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --font-sans: ui-rounded, 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-display: ui-rounded, 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1f2937;
+      --border-soft: #1e293b;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+
+    /* =========================================================================
+       2. SPLASH SCREEN (~700ms)
+       ========================================================================= */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+      margin-bottom: 16px;
+      animation: popIn 0.4s ease;
+    }
+    .splash-bar {
+      width: 180px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fde047;
+      border-radius: 999px;
+      animation: splashLoad 0.65s ease forwards;
+    }
+    @keyframes splashLoad { to { width: 100%; } }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* =========================================================================
+       3. APP SHELL LAYOUT (SIDEBAR + HEADER + MAIN + MOBILE BOTTOM NAV)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar (Desktop/Tablet) */
+    #sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transition: width 0.25s ease, transform 0.25s ease;
+      z-index: 40;
+    }
+    #sidebar.collapsed { width: 78px; }
+    #sidebar.collapsed .sb-hide { display: none !important; }
+
+    .sb-header {
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+    .sb-nav {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sb-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .sb-btn:hover { background: var(--surface-2); color: var(--text); }
+    .sb-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+    .sb-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .level-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    /* Main Column */
+    .main-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { background: var(--surface-3); }
+
+    .btn-install-top {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+    }
+    .star-pill {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #d97706;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    html[data-theme="dark"] .star-pill { color: #fbbf24; }
+
+    /* Grade Selector Bar */
+    .grade-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 16px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .grade-pill {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .grade-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Main Content Container */
+    #app-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    /* Mobile Bottom Navigation Bar */
+    #bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .bn-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+    .bn-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      gap: 2px;
+    }
+    .bn-item span:first-child { font-size: 20px; line-height: 1; }
+    .bn-item.active {
+      color: var(--primary);
+      background: rgba(14, 165, 233, 0.1);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      #sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      #sidebar.mobile-open { transform: translateX(0); }
+      #bottom-nav { display: block; }
+      #app-content { padding-bottom: calc(88px + var(--safe-bottom)); }
+      .grade-bar { order: 3; width: 100%; justify-content: space-between; }
+    }
+
+    #sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+      display: none;
+    }
+    #sidebar-backdrop.show { display: block; }
+
+    /* =========================================================================
+       4. REUSABLE UI COMPONENTS (CARDS, GRIDS, BUTTONS, PROGRESS, MODALS)
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff; box-shadow: 0 4px 12px rgba(14,165,233,0.28); }
+    .btn-violet { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; box-shadow: 0 4px 12px rgba(139,92,246,0.28); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.28); }
+    .btn-orange { background: linear-gradient(135deg, #f97316, #f59e0b); color: #fff; box-shadow: 0 4px 12px rgba(249,115,22,0.28); }
+    .btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; box-shadow: 0 4px 12px rgba(244,63,94,0.28); }
+    .btn-amber { background: #fbbf24; color: #0f172a; }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { background: var(--surface-3); }
+    .btn-white { background: #ffffff; color: #4f46e5; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 12px; }
+    .w-full { width: 100%; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .badge-sky { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .badge-violet { background: rgba(139, 92, 246, 0.15); color: #7c3aed; }
+    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #059669; }
+    .badge-orange { background: rgba(249, 115, 22, 0.15); color: #ea580c; }
+    .badge-rose { background: rgba(244, 63, 94, 0.14); color: #e11d48; }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    html[data-theme="dark"] .badge-sky { color: #38bdf8; }
+    html[data-theme="dark"] .badge-violet { color: #a78bfa; }
+    html[data-theme="dark"] .badge-emerald { color: #34d399; }
+    html[data-theme="dark"] .badge-orange { color: #fb923c; }
+    html[data-theme="dark"] .badge-rose { color: #fb7185; }
+    html[data-theme="dark"] .badge-amber { color: #fbbf24; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      transition: width 0.4s ease;
+    }
+
+    .subject-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 4px;
+    }
+    .subject-tabs .btn { white-space: nowrap; flex-shrink: 0; }
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .q-pill.correct { background: #10b981; color: #fff; border-color: #10b981; }
+    .q-pill.wrong { background: #f43f5e; color: #fff; border-color: #f43f5e; }
+    .q-pill.current { outline: 3px solid #38bdf8; outline-offset: 2px; transform: scale(1.06); }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      text-align: left;
+      width: 100%;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .opt-btn.opt-correct { background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: var(--text); }
+    .opt-btn.opt-wrong { background: rgba(244, 63, 94, 0.16); border-color: #f43f5e; color: var(--text); }
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* 3D Flashcard */
+    .fc-scene { perspective: 1000px; width: 100%; height: 290px; cursor: pointer; user-select: none; }
+    .fc-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 28px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .fc-front { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #ffffff; }
+    .fc-back {
+      background: var(--surface);
+      border: 4px solid var(--primary);
+      color: var(--text);
+      transform: rotateY(180deg);
+    }
+
+    /* Modals & Toasts */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.22s ease;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+      pointer-events: none;
+    }
+    @media (max-width: 960px) {
+      #toast-container { bottom: calc(82px + var(--safe-bottom)); }
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 16px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      animation: popIn 0.2s ease;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 110;
+      display: none;
+    }
+
+    /* Utility Spacing */
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .text-muted { color: var(--text-muted); }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen (~700ms) -->
+  <div id="splash-screen">
+    <div class="splash-logo">🎒</div>
+    <h1 style="font-size: 32px; letter-spacing: 0.5px;">PintarSD</h1>
+    <p style="opacity: 0.9; font-size: 14px; font-weight: 700; margin-top: 4px;">Sahabat Belajar Anak SD (Kelas 1–6)</p>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 420px;">
+      <div class="row mb-3">
+        <span style="font-size: 28px;">⚠️</span>
+        <h3 id="confirm-title" style="font-size: 20px;">Konfirmasi</h3>
+      </div>
+      <p id="confirm-msg" class="text-muted" style="margin-bottom: 20px; font-size: 14px;"></p>
+      <div class="row" style="justify-content: flex-end;">
+        <button id="confirm-cancel" class="btn btn-soft">Batal</button>
+        <button id="confirm-ok" class="btn btn-rose">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pasang / Jadikan Aplikasi (PWA & APK) + Backup/Restore -->
+  <div id="install-modal" class="modal-overlay" onclick="if(event.target===this) closeInstallModal()">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <div class="row">
+          <span style="font-size: 28px;">📲</span>
+          <div>
+            <h3 style="font-size: 20px;">Pasang / Jadikan Aplikasi</h3>
+            <p class="text-xs text-muted">100% Offline • Siap PWA & APK Android</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="icon-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <!-- Native PWA Install Prompt Button (Visible if beforeinstallprompt fires) -->
+      <div id="native-install-box" style="display: none; padding: 14px; border-radius: 16px; background: rgba(16,185,129,0.12); border: 1px solid #10b981;">
+        <div class="row-between">
+          <div>
+            <strong style="color: #059669;">Siap Dipasang Langsung!</strong>
+            <p class="text-xs text-muted">Klik tombol untuk memasang PintarSD ke layar utama.</p>
+          </div>
+          <button onclick="triggerNativeInstall()" class="btn btn-emerald btn-sm">⬇️ Install ke Layar Utama</button>
+        </div>
+      </div>
+
+      <!-- Panduan Ringkas -->
+      <div class="card" style="padding: 14px; background: var(--surface-2);">
+        <strong style="font-size: 14px;">📱 Cara Pasang di Perangkatmu:</strong>
+        <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">
+          <li><strong>Android (Chrome):</strong> Klik ikon titik tiga (⋮) di pojok kanan atas → pilih <em>"Tambahkan ke Layar Utama / Install App"</em>.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Klik tombol <em>Bagikan (Share ⬆️)</em> di bawah → pilih <em>"Tambah ke Layar Utama"</em>.</li>
+          <li><strong>Laptop (Chrome/Edge):</strong> Klik ikon <em>Install</em> di sebelah kanan kolom alamat (URL).</li>
+        </ul>
+      </div>
+
+      <!-- 1-Klik Unduh File Pendukung PWA & APK -->
+      <div class="card" style="padding: 14px;">
+        <strong style="font-size: 14px;">🛠️ Unduh File Pendukung PWA & Konversi APK:</strong>
+        <p class="text-xs text-muted mt-2 mb-3">
+          Simpan file HTML ini (<code>index.html</code>) bersama 3 file di bawah ke satu folder, lalu unggah ke <strong>GitHub Pages / Netlify</strong> atau konversi menjadi file <strong>.APK</strong> (via PWABuilder / Website 2 APK).
+        </p>
+        <div class="grid-3" style="gap: 8px;">
+          <button onclick="downloadSupportFile('manifest')" class="btn btn-primary btn-sm">📄 manifest.json</button>
+          <button onclick="downloadSupportFile('sw')" class="btn btn-emerald btn-sm">⚙️ sw.js</button>
+          <button onclick="downloadSupportFile('icon')" class="btn btn-amber btn-sm">🎨 icon-512.svg</button>
+        </div>
+      </div>
+
+      <!-- Backup & Restore Progres -->
+      <div class="card" style="padding: 14px;">
+        <strong style="font-size: 14px;">💾 Backup & Restore Progres Belajar:</strong>
+        <p class="text-xs text-muted mt-2 mb-3">Simpan data bintang, skor 10 kuis, dan lencana ke file <code>.json</code> agar aman saat pindah HP.</p>
+        <div class="row" style="flex-wrap: wrap;">
+          <button onclick="exportProgressJSON()" class="btn btn-soft btn-sm">⬆️ Ekspor Progres (.json)</button>
+          <label class="btn btn-soft btn-sm" style="cursor: pointer;">
+            ⬇️ Impor Progres (.json)
+            <input type="file" id="import-json-input" accept=".json" style="display: none;" onchange="importProgressJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar">
+      <div class="sb-header">
+        <div class="brand-box">
+          <div class="brand-icon">🎒</div>
+          <div class="sb-hide">
+            <div class="font-display" style="font-weight: 700; font-size: 18px; color: var(--primary);">PintarSD</div>
+            <div class="text-xs text-muted" style="font-weight: 700;">App Belajar 1–6</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="icon-btn sb-hide" style="width:34px; height:34px;" aria-label="Tutup">✕</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sb-nav"></nav>
+
+      <div class="sb-footer sb-hide">
+        <div class="level-card">
+          <div class="row-between text-xs" style="font-weight: 800; margin-bottom: 4px;">
+            <span style="color: var(--amber);">LEVEL KAMU</span>
+            <span id="sb-stars" style="color: var(--amber);">⭐ 0</span>
+          </div>
+          <div id="sb-level" class="font-display" style="font-weight: 700; font-size: 14px;">🌱 Penjelajah Pemula</div>
+          <div class="progress-track mt-2" style="height: 8px;">
+            <div id="sb-level-bar" class="progress-fill" style="width: 10%; background: linear-gradient(90deg, #fbbf24, #f97316);"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button onclick="toggleSidebar()" class="icon-btn" title="Buka/Tutup Menu">☰</button>
+          <div>
+            <h1 id="header-title" style="font-size: 18px; line-height: 1.2;">Beranda</h1>
+            <div class="text-xs text-muted" style="font-weight: 700;">PintarSD • 100% Offline</div>
+          </div>
+        </div>
+
+        <!-- Quick Grade Selector (Kelas 1 - 6) -->
+        <div id="grade-bar" class="grade-bar"></div>
+
+        <div class="header-right">
+          <div class="star-pill"><span>⭐</span><span id="header-stars">0</span></div>
+          <button id="btn-mute" onclick="toggleMute()" class="icon-btn" title="Suara">🔊</button>
+          <button id="btn-fs" onclick="toggleFullscreen()" class="icon-btn" title="Layar Penuh">⛶</button>
+          <button id="btn-theme" onclick="toggleTheme()" class="icon-btn" title="Mode Gelap/Terang">🌙</button>
+          <button onclick="openInstallModal()" class="btn-install-top" title="Pasang Aplikasi">📲 <span class="sb-hide">Pasang App</span></button>
+        </div>
+      </header>
+
+      <!-- Dynamic Content -->
+      <main id="app-content"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="bottom-nav">
+    <div id="bottom-nav-grid" class="bn-grid"></div>
+  </nav>
+
+  <script>
+    /* =========================================================================
+       1. PWA & APP-READY ENGINE (SAFE FOR file:// & HTTPS)
+       ========================================================================= */
+    let deferredInstallPrompt = null;
+
+    const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="325" font-size="250" text-anchor="middle">🎒</text></svg>`;
+
+    const MANIFEST_JSON = JSON.stringify({
+      name: "PintarSD — Aplikasi Belajar Anak SD (Kelas 1–6)",
+      short_name: "PintarSD",
+      description: "Aplikasi belajar interaktif Matematika, Bahasa Inggris, Bahasa Indonesia, PJOK, dan Pendidikan Pancasila untuk SD Kelas 1–6 dengan 6.000 soal kuis.",
+      start_url: "./index.html",
+      display: "standalone",
+      background_color: "#f0f9ff",
+      theme_color: "#0ea5e9",
+      orientation: "portrait-primary",
+      icons: [
+        { src: "icon-512.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    }, null, 2);
+
+    const SW_JS_CODE = `const CACHE_NAME = 'pintarsd-offline-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.svg'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request).catch(() => caches.match('./index.html'))));
+});`;
+
+    (function initPWA() {
+      try {
+        // Inject manifest link safely
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          manifestLink.href = './manifest.json';
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        } else {
+          const blob = new Blob([MANIFEST_JSON], { type: 'application/json' });
+          manifestLink.href = URL.createObjectURL(blob);
+        }
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const box = document.getElementById('native-install-box');
+        if (box) box.style.display = 'block';
+      });
+    })();
+
+    function openInstallModal() {
+      playSound('click');
+      document.getElementById('install-modal').classList.add('show');
+    }
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.remove('show');
+    }
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') showToast('🎉 PintarSD sedang dipasang!', 'star');
+      deferredInstallPrompt = null;
+      document.getElementById('native-install-box').style.display = 'none';
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadSupportFile(type) {
+      playSound('click');
+      if (type === 'manifest') {
+        downloadFile('manifest.json', MANIFEST_JSON, 'application/json');
+        showToast('✅ manifest.json berhasil diunduh!', 'info');
+      } else if (type === 'sw') {
+        downloadFile('sw.js', SW_JS_CODE, 'application/javascript');
+        showToast('✅ sw.js berhasil diunduh!', 'info');
+      } else if (type === 'icon') {
+        downloadFile('icon-512.svg', APP_ICON_SVG, 'image/svg+xml');
+        showToast('✅ icon-512.svg berhasil diunduh!', 'info');
+      }
+    }
+
+    function exportProgressJSON() {
+      playSound('click');
+      downloadFile('pintarsd_progres.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('💾 File backup progres berhasil diunduh!', 'star');
+    }
+
+    function importProgressJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed.stars === 'number' && Array.isArray(parsed.completedTopics)) {
+            state = { ...DEFAULT_STATE, ...parsed };
+            saveState();
+            applyTheme();
+            renderApp();
+            closeInstallModal();
+            showToast('✅ Progres berhasil dipulihkan!', 'star');
+          } else {
+            showToast('❌ Format file backup tidak valid.', 'warning');
+          }
+        } catch (err) {
+          showToast('❌ Gagal membaca file JSON.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* =========================================================================
+       2. SOUND ENGINE (Web Audio API) & SPEECH (Web Speech API) & CONFETTI
+       ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (state.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const tone = (freq, start, dur, wave = 'sine', vol = 0.08) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = wave;
+          o.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(vol, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(start); o.stop(start + dur + 0.02);
+        };
+        if (type === 'click') tone(560, now, 0.06, 'sine', 0.06);
+        else if (type === 'flip') tone(400, now, 0.08, 'triangle', 0.06);
+        else if (type === 'correct') { tone(523, now, 0.14, 'triangle', 0.1); tone(659, now + 0.07, 0.16, 'triangle', 0.1); tone(784, now + 0.14, 0.2, 'triangle', 0.1); }
+        else if (type === 'wrong') { tone(230, now, 0.18, 'sawtooth', 0.06); tone(180, now + 0.1, 0.2, 'sawtooth', 0.06); }
+        else if (type === 'fanfare') { [523, 659, 784, 1046].forEach((f, i) => tone(f, now + i * 0.1, 0.28, 'triangle', 0.11)); }
+      } catch (e) {}
+    }
+
+    function speakEnglish(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Perangkat belum mendukung audio pelafalan.', 'warning');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      c.style.display = 'block';
+      const colors = ['#38bdf8', '#fbbf24', '#34d399', '#f472b6', '#a78bfa', '#fb7185'];
+      const parts = Array.from({ length: 95 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * -c.height * 0.5,
+        r: Math.random() * 6 + 4, col: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5, a: Math.random() * 6
+      }));
+      let f = 0;
+      (function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.y += p.vy; p.a += 0.08; p.x += Math.sin(p.a) * 1.6;
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.r * 1.4, p.r);
+        });
+        if (++f < 130) requestAnimationFrame(draw);
+        else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; }
+      })();
+    }
+
+    /* =========================================================================
+       3. CURRICULUM DATA (KELAS 1 - 6: 5 MAPEL, MATERI & FLASHCARDS)
+       ========================================================================= */
+    const SUBJECTS = {
+      matematika: { id: 'matematika', name: 'Matematika', icon: '🔢', btnCls: 'btn-primary', badgeCls: 'badge-sky', grad: 'linear-gradient(135deg,#0ea5e9,#3b82f6)' },
+      inggris: { id: 'inggris', name: 'Bahasa Inggris', icon: '🇬🇧', btnCls: 'btn-violet', badgeCls: 'badge-violet', grad: 'linear-gradient(135deg,#8b5cf6,#6366f1)' },
+      indonesia: { id: 'indonesia', name: 'Bahasa Indonesia', icon: '📖', btnCls: 'btn-emerald', badgeCls: 'badge-emerald', grad: 'linear-gradient(135deg,#10b981,#0d9488)' },
+      pjok: { id: 'pjok', name: 'PJOK', icon: '⚽', btnCls: 'btn-orange', badgeCls: 'badge-orange', grad: 'linear-gradient(135deg,#f97316,#f59e0b)' },
+      pancasila: { id: 'pancasila', name: 'Pendidikan Pancasila', icon: '🦅', btnCls: 'btn-rose', badgeCls: 'badge-rose', grad: 'linear-gradient(135deg,#e11d48,#f43f5e)' }
+    };
+
+    const CURRICULUM = {
+      1: {
+        matematika: {
+          topics: [
+            { id: 'm1-1', icon: '🔢', title: 'Bilangan 1–20', summary: 'Mengenal urutan angka 1 sampai 20, puluhan dan satuan, serta membandingkan banyak benda.', examples: [{ text: '14 = 1 puluhan + 4 satuan' }, { text: '15 apel lebih banyak dari 9 apel (15 > 9)' }], tip: 'Tunjuk benda satu per satu saat menghitung agar teliti!' },
+            { id: 'm1-2', icon: '➕', title: 'Penjumlahan & Pengurangan Dasar', summary: 'Penjumlahan (+) menggabungkan benda, pengurangan (-) mengambil sebagian benda.', examples: [{ text: '7 + 5 = 12' }, { text: '14 - 6 = 8' }], tip: 'Simpan angka terbesar di kepala, lalu hitung maju (+) atau mundur (-)!' },
+            { id: 'm1-3', icon: '🔺', title: 'Mengenal Bangun Datar', summary: 'Segitiga (3 sisi), Persegi (4 sisi sama panjang), Persegi Panjang, dan Lingkaran (bulat).', examples: [{ text: 'Roda sepeda berbentuk Lingkaran ⭕' }, { text: 'Potongan pizza berbentuk Segitiga 🍕' }], tip: 'Ingat: Se-gi-ti-ga punya 3 sisi!' }
+          ],
+          flashcards: [
+            { front: '8 + 6 = ?', back: '14', hint: 'Hitung maju 6 dari 8' },
+            { front: '17 - 9 = ?', back: '8', hint: 'Hitung mundur dari 17' },
+            { front: 'Bangun dengan 3 sisi', back: 'Segitiga 🔺', hint: 'Seperti penggaris segitiga' },
+            { front: 'Bangun bulat tanpa sudut', back: 'Lingkaran ⭕', hint: 'Seperti roda' },
+            { front: '1 puluhan + 9 satuan', back: '19 (Sembilan belas)', hint: 'Sebelum 20' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e1-1', icon: '👋', title: 'Greetings (Sapaan)', summary: 'Ucapan sapaan sopan saat bertemu atau berpisah dalam Bahasa Inggris.', examples: [{ text: 'Good morning = Selamat pagi', en: 'Good morning' }, { text: 'Thank you = Terima kasih', en: 'Thank you' }], tip: 'Ucapkan "Good morning" di pagi hari sebelum jam 12!' },
+            { id: 'e1-2', icon: '🎨', title: 'Colors (Warna)', summary: 'Nama warna dasar di sekitar kita dalam Bahasa Inggris.', examples: [{ text: 'Red (Merah), Blue (Biru), Yellow (Kuning)', en: 'Red, Blue, Yellow' }, { text: 'Green (Hijau), White (Putih)', en: 'Green, White' }], tip: 'Sebutkan warna bajumu dalam Bahasa Inggris!' },
+            { id: 'e1-3', icon: '🐾', title: 'Numbers 1–10 & Animals', summary: 'Menghitung 1 sampai 10 dan mengenal nama hewan lucu.', examples: [{ text: 'One, Two, Three, Four, Five', en: 'One, two, three, four, five' }, { text: 'Cat (Kucing), Dog (Anjing), Bird (Burung)', en: 'Cat, Dog, Bird' }], tip: 'Klik tombol Dengarkan 🔊 untuk menirukan pelafalannya!' }
+          ],
+          flashcards: [
+            { front: 'Good morning', back: 'Selamat pagi 🌅', hint: 'Sapaan pagi', speakText: 'Good morning' },
+            { front: 'Yellow', back: 'Kuning 💛', hint: 'Warna pisang', speakText: 'Yellow' },
+            { front: 'Eight', back: 'Delapan (8)', hint: 'Setelah seven', speakText: 'Eight' },
+            { front: 'Bird', back: 'Burung 🐦', hint: 'Bisa terbang', speakText: 'Bird' },
+            { front: 'Thank you', back: 'Terima kasih 🙏', hint: 'Kata ajaib', speakText: 'Thank you' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            { id: 'i1-1', icon: '🔤', title: 'Huruf Vokal & Suku Kata', summary: 'Huruf vokal terdiri dari a, i, u, e, o. Kata dapat dipenggal menjadi suku kata.', examples: [{ text: 'bo-la (2 suku kata)' }, { text: 'se-ko-lah (3 suku kata)' }], tip: 'Tepuk tangan setiap mengucapkan satu suku kata!' },
+            { id: 'i1-2', icon: '🤝', title: 'Kata Ajaib & Sopan Santun', summary: 'Empat kata ajaib: Tolong, Maaf, Terima kasih, dan Permisi.', examples: [{ text: '"Terima kasih sudah membantu, Budi."' }, { text: '"Maaf, aku tidak sengaja."' }], tip: 'Biasakan ucapkan kata ajaib setiap hari!' }
+          ],
+          flashcards: [
+            { front: '5 Huruf Vokal', back: 'A, I, U, E, O', hint: 'Huruf hidup' },
+            { front: 'Suku kata "meja"', back: 'me - ja (2)', hint: 'Tepuk 2 kali' },
+            { front: 'Ucapan saat ditolong', back: 'Terima kasih 🙏', hint: 'Kata ajaib' },
+            { front: 'Ucapan saat salah', back: 'Maaf 😔', hint: 'Kata ajaib' },
+            { front: 'Lawan kata "besar"', back: 'Kecil', hint: 'Antonim dasar' }
+          ]
+        },
+        pjok: {
+          topics: [
+            { id: 'p1-1', icon: '🏃', title: 'Gerak Dasar Berjalan & Berlari', summary: 'Berjalan dan berlari adalah gerak berpindah tempat. Pandangan lurus ke depan dan lengan diayun seimbang.', examples: [{ text: 'Berjalan di atas garis lurus' }, { text: 'Berlari pelan mengelilingi lapangan' }], tip: 'Gunakan sepatu olahraga agar kakimu aman!' },
+            { id: 'p1-2', icon: '🧼', title: 'Menjaga Kebersihan Diri', summary: 'Mandi 2 kali sehari, gosok gigi setelah makan dan sebelum tidur, serta cuci tangan pakai sabun.', examples: [{ text: 'Cuci tangan sebelum makan' }, { text: 'Memotong kuku yang panjang' }], tip: 'Tubuh bersih membuat kita terhindar dari kuman!' }
+          ],
+          flashcards: [
+            { front: 'Gerak berpindah tempat', back: 'Lokomotor 🏃', hint: 'Jalan, lari, lompat' },
+            { front: 'Mandi minimal sehari', back: '2 kali sehari 🚿', hint: 'Pagi dan sore' },
+            { front: 'Pandangan saat berjalan', back: 'Lurus ke depan 👀', hint: 'Agar tidak menabrak' },
+            { front: 'Sebelum makan harus', back: 'Cuci tangan pakai sabun 🧼', hint: 'Hidup bersih' },
+            { front: 'Gerak di tempat', back: 'Non-lokomotor 🙆', hint: 'Mengayun, memutar' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            { id: 'pp1-1', icon: '🦅', title: 'Mengenal Lambang Garuda Pancasila', summary: 'Lambang negara Indonesia adalah Garuda Pancasila. Ada 5 sila pada perisai di dadanya.', examples: [{ text: 'Sila 1: Bintang (Ketuhanan Yang Maha Esa)' }, { text: 'Sila 2: Rantai (Kemanusiaan yang adil dan beradab)' }], tip: 'Hafalkan bunyi 5 sila Pancasila dengan semangat!' },
+            { id: 'pp1-2', icon: '🏠', title: 'Aturan di Rumah & Sekolah', summary: 'Aturan dibuat agar hidup tertib dan rukun, seperti merapikan mainan dan datang tepat waktu.', examples: [{ text: 'Berpamitan kepada orang tua sebelum sekolah' }, { text: 'Membuang sampah di tempat sampah' }], tip: 'Anak hebat selalu patuh pada aturan!' }
+          ],
+          flashcards: [
+            { front: 'Lambang negara Indonesia', back: 'Garuda Pancasila 🦅', hint: 'Burung Garuda' },
+            { front: 'Simbol Sila ke-1', back: 'Bintang ⭐', hint: 'Ketuhanan YME' },
+            { front: 'Warna bendera Indonesia', back: 'Merah Putih 🇮🇩', hint: 'Sang Saka' },
+            { front: 'Lagu kebangsaan RI', back: 'Indonesia Raya 🎵', hint: 'Ciptaan W.R. Supratman' },
+            { front: 'Sampah dibuang ke', back: 'Tempat sampah 🗑️', hint: 'Aturan kebersihan' }
+          ]
+        }
+      },
+      2: {
+        matematika: {
+          topics: [
+            {
+              id: 'm2-1',
+              icon: '💯',
+              title: 'Memahami Bilangan hingga 100',
+              summary: 'Membaca & menulis lambang serta nama bilangan 1–100, menghitung banyak benda dengan pengelompokan puluhan, menentukan nilai tempat puluhan & satuan, membandingkan (<, >, =), serta mengurutkan bilangan dari terkecil atau terbesar.',
+              examples: [
+                { text: '74 dibaca "tujuh puluh empat" → 7 puluhan + 4 satuan' },
+                { text: 'Membandingkan: 68 < 86 (68 lebih kecil dari 86)' },
+                { text: 'Urutan terkecil ke terbesar: 39, 45, 52, 61' }
+              ],
+              tip: 'Untuk membandingkan dua bilangan, lihat angka PULUHAN lebih dulu. Jika sama, baru lihat angka SATUAN!'
+            },
+            {
+              id: 'm2-2',
+              icon: '➕',
+              title: 'Penjumlahan hingga 100',
+              summary: 'Menjumlahkan bilangan hingga 100 dengan cara bersusun pendek & panjang (tanpa menyimpan maupun dengan teknik menyimpan), mengenal sifat pertukaran (a + b = b + a), dan menyelesaikan soal cerita sehari-hari.',
+              examples: [
+                { text: 'Tanpa menyimpan: 43 + 25 = 68' },
+                { text: 'Dengan menyimpan: 37 + 26 = 63 (7+6=13, tulis 3 simpan 1 puluhan)' },
+                { text: 'Sifat pertukaran: 24 + 15 = 15 + 24 = 39' }
+              ],
+              tip: 'Selalu sejajarkan satuan dengan satuan, lalu hitung dari sebelah KANAN (satuan) terlebih dahulu!'
+            },
+            {
+              id: 'm2-3',
+              icon: '➖',
+              title: 'Pengurangan hingga 100',
+              summary: 'Mengurangkan bilangan dalam rentang 1–100 dengan cara bersusun pendek & panjang (tanpa meminjam maupun dengan teknik meminjam), memahami hubungan penjumlahan & pengurangan, serta soal cerita pengurangan.',
+              examples: [
+                { text: 'Tanpa meminjam: 78 - 35 = 43' },
+                { text: 'Dengan meminjam: 62 - 27 = 35 (pinjam 1 puluhan → 12 - 7 = 5)' },
+                { text: 'Hubungan: jika 45 + 23 = 68, maka 68 - 23 = 45' }
+              ],
+              tip: 'Jika angka satuan atas lebih kecil dari bawah, pinjam 1 puluhan (10) dari angka puluhan di sebelahnya!'
+            }
+          ],
+          flashcards: [
+            { front: '85 terdiri dari ...', back: '8 puluhan + 5 satuan', hint: 'Nilai tempat bilangan' },
+            { front: '64 ... 46', back: '64 > 46 (lebih besar)', hint: 'Bandingkan puluhannya' },
+            { front: '47 + 26 = ?', back: '73', hint: 'Penjumlahan menyimpan' },
+            { front: '72 - 28 = ?', back: '44', hint: 'Pengurangan meminjam' },
+            { front: 'Jika 34 + 25 = 59, maka 59 - 25 = ?', back: '34', hint: 'Hubungan + dan -' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e2-1', icon: '👨‍👩‍👧', title: 'Family Members', summary: 'Nama anggota keluarga dalam Bahasa Inggris.', examples: [{ text: 'Father (Ayah), Mother (Ibu)', en: 'Father, Mother' }, { text: 'Brother, Sister, Grandfather', en: 'Brother, Sister, Grandfather' }], tip: 'Tambahkan "My" untuk arti milikku (My mother).' },
+            { id: 'e2-2', icon: '🍎', title: 'Fruits, Food & Classroom', summary: 'Kosakata buah, makanan, dan benda di dalam kelas.', examples: [{ text: 'Banana (Pisang), Milk (Susu), Bread (Roti)', en: 'Banana, Milk, Bread' }, { text: 'Pencil (Pensil), Table (Meja), Chair (Kursi)', en: 'Pencil, Table, Chair' }], tip: 'Ucapkan "I like..." untuk makanan kesukaanmu!' }
+          ],
+          flashcards: [
+            { front: 'Mother', back: 'Ibu 👩', hint: 'Anggota keluarga', speakText: 'Mother' },
+            { front: 'Bread', back: 'Roti 🍞', hint: 'Makanan sarapan', speakText: 'Bread' },
+            { front: 'Eyes', back: 'Mata 👀', hint: 'Untuk melihat', speakText: 'Eyes' },
+            { front: 'Twelve', back: 'Dua belas (12)', hint: 'Setelah eleven', speakText: 'Twelve' },
+            { front: 'I am / She is', back: 'Pasangan To Be', hint: 'Tata bahasa dasar', speakText: 'I am happy. She is happy.' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            {
+              id: 'i2-1',
+              icon: '😊',
+              title: 'Mengenal Perasaan',
+              summary: 'Mengenal macam-macam perasaan (senang, sedih, marah, takut, terkejut, malu, bangga), cara menenangkan diri saat marah/sedih, serta penggunaan huruf kapital di awal kalimat & nama orang dan tanda titik (.).',
+              examples: [
+                { text: 'Cara menenangkan diri saat marah: tarik napas dalam-dalam lalu berhitung 1 sampai 10.' },
+                { text: 'Huruf kapital & titik: "Siti merasa senang saat bermain bersama Rani."' }
+              ],
+              tip: 'Semua perasaan itu wajar! Saat marah atau sedih, tarik napas perlahan dan ceritakan dengan kata-kata yang baik.'
+            },
+            {
+              id: 'i2-2',
+              icon: '👀',
+              title: 'Menjaga Kesehatan',
+              summary: 'Cara menjaga kesehatan mata (aturan 20-20-20 saat menatap layar, membaca di tempat terang, tidak sambil tiduran), olahraga teratur, makanan bergizi, pola kalimat S-P-O sederhana, dan membaca grafik/tabel sederhana.',
+              examples: [
+                { text: 'Aturan 20-20-20: setiap 20 menit melihat layar, istirahat 20 detik melihat benda berjarak 20 kaki (±6 meter).' },
+                { text: 'Pola S-P-O: "Budi (S) makan (P) sayur bayam (O)."' }
+              ],
+              tip: 'Ingat S-P-O: Subjek (pelaku), Predikat (kegiatan), Objek (yang dikenai kegiatan)!'
+            },
+            {
+              id: 'i2-3',
+              icon: '🚦',
+              title: 'Berhati-hati di Mana Saja',
+              summary: 'Menggunakan tanda seru (!), membedakan kata depan "di" (tempat, dipisah) vs awalan "di-" (kata kerja, digabung), aturan menyeberang jalan 4T, zebra cross, rambu lalu lintas, serta keselamatan di rumah & tempat umum.',
+              examples: [
+                { text: '4T menyeberang jalan: Tunggu sebentar, Tengok kanan, Tengok kiri, Tengok kanan lagi.' },
+                { text: 'Kata depan dipisah: "di rumah", "di sekolah". Awalan digabung: "dibuka", "ditutup".' },
+                { text: 'Tanda seru (!): "Hati-hati, lantai licin!"' }
+              ],
+              tip: 'Jika diikuti nama TEMPAT, tulis "di" terpisah. Jika diikuti KATA KERJA, tulis "di-" digabung!'
+            },
+            {
+              id: 'i2-4',
+              icon: '👨‍👩‍👧‍👦',
+              title: 'Keluargaku Unik',
+              summary: 'Mengenal keberagaman keluarga, panggilan anggota keluarga, kebiasaan/tradisi unik keluarga, membedakan kalimat aktif (me-) dan pasif (di-), fakta dan opini sederhana, serta kerja sama berbagi tugas di rumah.',
+              examples: [
+                { text: 'Aktif: "Ibu memasak nasi goreng." → Pasif: "Nasi goreng dimasak Ibu."' },
+                { text: 'Fakta: "Keluarga Edo tinggal di Surabaya." | Opini: "Menurutku, masakan Ibu paling enak."' }
+              ],
+              tip: 'Kalimat aktif subjeknya melakukan pekerjaan (me-), sedangkan kalimat pasif subjeknya dikenai pekerjaan (di-)!'
+            }
+          ],
+          flashcards: [
+            { front: 'Aturan 20-20-20', back: 'Tiap 20 menit, istirahat 20 detik, lihat jarak 20 kaki', hint: 'Menjaga kesehatan mata' },
+            { front: 'Aturan 4T menyeberang', back: 'Tunggu, Tengok kanan, Tengok kiri, Tengok kanan lagi', hint: 'Berhati-hati di jalan' },
+            { front: 'di sekolah vs dibuka', back: 'Kata depan (dipisah) vs Awalan (digabung)', hint: 'Penulisan "di"' },
+            { front: 'Pola S-P-O', back: 'Subjek - Predikat - Objek', hint: 'Contoh: Ani makan apel' },
+            { front: 'Kalimat Aktif → Pasif', back: 'Ayah mencuci mobil → Mobil dicuci Ayah', hint: 'Imbuhan me- jadi di-' }
+          ]
+        },
+        pjok: {
+          topics: [
+            {
+              id: 'p2-1',
+              icon: '🏃',
+              title: 'Gerak Dasar Lokomotor',
+              summary: 'Gerak lokomotor adalah gerak berpindah tempat dari satu titik ke titik lain, seperti berjalan (maju, mundur, menyamping), berlari (pelan, cepat, zig-zag), melompat (tolakan 1 kaki), meloncat (tolakan 2 kaki), dan berjingkat.',
+              examples: [
+                { text: 'Melompat: menolak dengan 1 kaki (seperti lompat jauh).' },
+                { text: 'Meloncat: menolak dengan 2 kaki bersamaan (seperti katak/kelinci).' },
+                { text: 'Berlari zig-zag melatih kelincahan.' }
+              ],
+              tip: 'Ingat bedanya: Me-LOM-pat = 1 kaki, Me-LON-cat = 2 kaki!'
+            },
+            {
+              id: 'p2-2',
+              icon: '🙆',
+              title: 'Gerak Dasar Non-Lokomotor',
+              summary: 'Gerak non-lokomotor adalah gerak yang dilakukan di tempat tanpa berpindah posisi, seperti memutar lengan/pinggang/kepala, mengayun tangan/kaki, menekuk lutut/siku, meliukkan badan, membungkuk, dan menjaga keseimbangan di tempat.',
+              examples: [
+                { text: 'Memutar kedua lengan ke depan dan ke belakang saat pemanasan.' },
+                { text: 'Meliukkan badan ke kiri dan kanan seperti pohon tertiup angin.' }
+              ],
+              tip: 'NON-lokomotor = NON-pindah (tetap di tempat)!'
+            },
+            {
+              id: 'p2-3',
+              icon: '⚽',
+              title: 'Gerak Dasar Manipulatif',
+              summary: 'Gerak manipulatif adalah gerak tubuh yang menggunakan alat atau benda (seperti bola, tali, atau tongkat), meliputi melempar bola (melambung, mendatar, menyusur tanah), menangkap, menendang, menggiring, memantulkan, dan memukul bola.',
+              examples: [
+                { text: 'Melempar bola melambung ke arah teman dan menangkap dengan dua tangan.' },
+                { text: 'Menendang dan menggiring bola dengan kaki bagian dalam.' }
+              ],
+              tip: 'Jika ada ALAT/BENDA yang digerakkan (seperti bola), itu adalah gerak MANIPULATIF!'
+            },
+            {
+              id: 'p2-4',
+              icon: '💪',
+              title: 'Aktivitas Kebugaran Jasmani',
+              summary: 'Pentingnya pemanasan sebelum olahraga & pendinginan sesudahnya, latihan keseimbangan (berdiri 1 kaki / sikap kapal terbang), kelenturan (peregangan otot), kekuatan sederhana (mendorong tembok, gerobak dorong), serta istirahat cukup.',
+              examples: [
+                { text: 'Sikap kapal terbang: berdiri 1 kaki, rentangkan tangan, badan condong ke depan.' },
+                { text: 'Mendorong tembok dan berjalan gerobak dorong melatih kekuatan otot lengan.' }
+              ],
+              tip: 'Selalu lakukan PEMANASAN sebelum berolahraga agar otot siap dan terhindar dari cedera!'
+            }
+          ],
+          flashcards: [
+            { front: 'Gerak Lokomotor', back: 'Gerak berpindah tempat (jalan, lari, lompat) 🏃', hint: 'Berpindah posisi' },
+            { front: 'Gerak Non-Lokomotor', back: 'Gerak di tempat (memutar, mengayun, menekuk) 🙆', hint: 'Tidak pindah tempat' },
+            { front: 'Gerak Manipulatif', back: 'Gerak memakai alat/bola (lempar, tangkap, tendang) ⚽', hint: 'Menggunakan benda' },
+            { front: 'Sikap kapal terbang', back: 'Melatih keseimbangan tubuh ✈️', hint: 'Berdiri satu kaki' },
+            { front: 'Tujuan pemanasan', back: 'Menyiapkan otot & mencegah cedera 🔥', hint: 'Sebelum olahraga' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            {
+              id: 'pp2-1',
+              icon: '🦅',
+              title: 'Mengenal Simbol Pancasila',
+              summary: 'Garuda Pancasila adalah lambang negara Indonesia. Pada perisainya terdapat 5 simbol sila (Bintang, Rantai, Pohon Beringin, Kepala Banteng, Padi dan Kapas), pita bertuliskan "Bhinneka Tunggal Ika", serta penerapan sila 1–5 di rumah & sekolah.',
+              examples: [
+                { text: 'Sila 1 (Bintang): Berdoa & rajin beribadah | Sila 2 (Rantai): Menolong teman' },
+                { text: 'Sila 3 (Pohon Beringin): Hidup rukun | Sila 4 (Kepala Banteng): Musyawarah' },
+                { text: 'Sila 5 (Padi dan Kapas): Bersikap adil & suka menabung' }
+              ],
+              tip: 'Bhinneka Tunggal Ika artinya "Berbeda-beda tetapi tetap satu jua"!'
+            },
+            {
+              id: 'pp2-2',
+              icon: '📜',
+              title: 'Pentingnya Mematuhi Peraturan',
+              summary: 'Aturan adalah petunjuk yang harus ditaati agar hidup tertib, aman, dan rukun. Ada aturan di rumah, di sekolah, dan di lingkungan sekitar. Melanggar aturan dapat merugikan diri sendiri dan orang lain.',
+              examples: [
+                { text: 'Aturan di rumah: merapikan tempat tidur, izin sebelum bermain, tidur tepat waktu.' },
+                { text: 'Aturan di sekolah: memakai seragam rapi, piket kelas, tidak datang terlambat.' },
+                { text: 'Manfaat patuh aturan: hidup menjadi tertib, aman, nyaman, dan disiplin.' }
+              ],
+              tip: 'Mematuhi peraturan dimulai dari hal kecil setiap hari, baik saat dilihat maupun tidak dilihat orang lain!'
+            }
+          ],
+          flashcards: [
+            { front: '5 Simbol Pancasila', back: '1.Bintang 2.Rantai 3.Beringin 4.Banteng 5.Padi&Kapas', hint: 'Perisai Garuda' },
+            { front: 'Bhinneka Tunggal Ika', back: 'Berbeda-beda tetapi tetap satu jua 🇮🇩', hint: 'Semboyan Indonesia' },
+            { front: 'Musyawarah = Sila ke-...', back: 'Sila ke-4 (Kepala Banteng) 🐂', hint: 'Kerakyatan' },
+            { front: 'Manfaat mematuhi aturan', back: 'Hidup tertib, aman, nyaman, dan rukun ✅', hint: 'Disiplin' },
+            { front: 'Akibat melanggar aturan', back: 'Hidup tidak tertib & merugikan orang lain ⚠️', hint: 'Dampak buruk' }
+          ]
+        }
+      },
+      3: {
+        matematika: {
+          topics: [
+            { id: 'm3-1', icon: '➗', title: 'Perkalian & Pembagian (1–10)', summary: 'Pembagian adalah kebalikan dari perkalian.', examples: [{ text: '8 × 7 = 56' }, { text: '56 ÷ 8 = 7' }], tip: 'Hafalkan perkalian 1–10 agar pembagian terasa cepat!' },
+            { id: 'm3-2', icon: '🍕', title: 'Pecahan Sederhana & Keliling', summary: 'Pecahan terdiri dari Pembilang (atas) dan Penyebut (bawah). Keliling = jumlah seluruh sisi.', examples: [{ text: '1 kue dibagi 4 = 1/4' }, { text: 'Keliling persegi (s=6 cm) = 4 × 6 = 24 cm' }], tip: 'Pembilang di ATAS, Penyebut di BAWAH!' }
+          ],
+          flashcards: [
+            { front: '9 × 7 = ?', back: '63', hint: 'Perkalian 9' },
+            { front: '72 ÷ 8 = ?', back: '9', hint: '8 × ? = 72' },
+            { front: 'Keliling Persegi', back: '4 × sisi', hint: 's + s + s + s' },
+            { front: 'Keliling Persegi Panjang', back: '2 × (p + l)', hint: 'p + l + p + l' },
+            { front: '1 kg = ... gram', back: '1.000 gram', hint: 'Satuan berat' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e3-1', icon: '📅', title: 'Days, Months & Time', summary: 'Mengenal 7 hari, 12 bulan, dan cara menyebut jam (o\'clock & half past).', examples: [{ text: 'Monday, Tuesday, Wednesday', en: 'Monday, Tuesday, Wednesday' }, { text: '07.30 = Half past seven', en: 'It is half past seven' }], tip: 'Gunakan "o\'clock" hanya untuk jam tepat (.00)!' },
+            { id: 'e3-2', icon: '⚽', title: 'Hobbies & Daily Activities', summary: 'Menceritakan hobi dan kegiatan harian.', examples: [{ text: 'Swimming (Berenang), Reading (Membaca)', en: 'Swimming, Reading' }, { text: 'Wake up (Bangun tidur)', en: 'Wake up' }], tip: 'Kata hobi biasanya berakhiran "-ing"!' }
+          ],
+          flashcards: [
+            { front: 'Wednesday', back: 'Hari Rabu 📅', hint: 'Setelah Tuesday', speakText: 'Wednesday' },
+            { front: 'Half past eight', back: 'Pukul 08.30 🕣', hint: 'Lewat 30 menit', speakText: 'Half past eight' },
+            { front: 'Swimming', back: 'Berenang 🏊', hint: 'Hobi di air', speakText: 'Swimming' },
+            { front: 'Library', back: 'Perpustakaan 📚', hint: 'Tempat baca buku', speakText: 'Library' },
+            { front: 'Rainy', back: 'Hujan 🌧️', hint: 'Cuaca', speakText: 'Rainy' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            { id: 'i3-1', icon: '🔄', title: 'Sinonim, Antonim & Ide Pokok', summary: 'Sinonim = persamaan makna. Antonim = lawan kata. Ide pokok = gagasan utama paragraf.', examples: [{ text: 'Sinonim: pintar = pandai' }, { text: 'Antonim: jauh >< dekat' }], tip: 'SI-nonim = S-ama, AN-tonim = l-A-wan!' },
+            { id: 'i3-2', icon: '📍', title: 'Kata Depan (di, ke, dari)', summary: 'Kata depan yang menunjukkan tempat ditulis TERPISAH.', examples: [{ text: 'Benar: di sekolah, ke pasar, dari rumah' }, { text: 'Imbuhan kata kerja digabung: dimakan' }], tip: 'Diikuti TEMPAT → DIPISAH!' }
+          ],
+          flashcards: [
+            { front: 'Sinonim "Indah"', back: 'Elok / Cantik ✨', hint: 'Persamaan kata' },
+            { front: 'Antonim "Hemat"', back: 'Boros', hint: 'Lawan kata' },
+            { front: 'di + sekolah', back: 'di sekolah (dipisah)', hint: 'Kata depan tempat' },
+            { front: 'Dongeng tokoh hewan', back: 'Fabel 🦊', hint: 'Jenis cerita' },
+            { front: 'Pesan moral cerita', back: 'Amanat', hint: 'Unsur cerita' }
+          ]
+        },
+        pjok: {
+          topics: [
+            { id: 'p3-1', icon: '🏃', title: 'Kombinasi Gerak Dasar & Senam', summary: 'Menggabungkan jalan, lari, dan lompat secara berurutan, serta gerak berirama mengikuti ketukan musik.', examples: [{ text: 'Lari lalu melompati rintangan kardus' }, { text: 'Senam irama dengan tepukan tangan' }], tip: 'Jaga keseimbangan saat mendarat dengan kedua lutut sedikit ditekuk!' },
+            { id: 'p3-2', icon: '🥗', title: 'Istirahat & Makanan Bergizi', summary: 'Tubuh butuh tidur cukup (8–10 jam), air putih, dan makanan bergizi seimbang (karbohidrat, protein, sayur, buah).', examples: [{ text: 'Sayur dan buah kaya vitamin' }, { text: 'Tidur siang membantu tubuh kembali segar' }], tip: 'Minum air putih yang cukup setelah berolahraga!' }
+          ],
+          flashcards: [
+            { front: 'Kombinasi lari + lompat', back: 'Gerak dasar lompat jauh 🏃', hint: 'Lokomotor' },
+            { front: 'Senam mengikuti irama', back: 'Senam irama / ritmik 🎵', hint: 'Dengan musik' },
+            { front: 'Sumber vitamin & mineral', back: 'Sayur dan buah 🥦🍎', hint: 'Gizi seimbang' },
+            { front: 'Mendarat saat melompat', back: 'Lutut sedikit ditekuk 🦵', hint: 'Meredam benturan' },
+            { front: 'Lama tidur anak SD', back: '8–10 jam per malam 😴', hint: 'Istirahat cukup' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            { id: 'pp3-1', icon: '🤝', title: 'Hak, Kewajiban & Gotong Royong', summary: 'Kewajiban adalah sesuatu yang harus dilakukan, Hak adalah sesuatu yang kita terima. Gotong royong membuat pekerjaan cepat selesai.', examples: [{ text: 'Kewajiban: belajar rajin | Hak: mendapat ilmu' }, { text: 'Kerja bakti membersihkan lingkungan' }], tip: 'Dahulukan KEWAJIBAN sebelum menuntut HAK!' },
+            { id: 'pp3-2', icon: '🇮🇩', title: 'Keberagaman Budaya Indonesia', summary: 'Indonesia kaya suku, bahasa daerah, rumah adat, dan makanan tradisional. Kita harus saling menghargai.', examples: [{ text: 'Rumah Gadang (Sumatera Barat), Joglo (Jawa)' }, { text: 'Tari Kecak (Bali), Tari Saman (Aceh)' }], tip: 'Keberagaman adalah kekayaan bangsa yang harus dijaga!' }
+          ],
+          flashcards: [
+            { front: 'Sesuatu yang harus dilakukan', back: 'Kewajiban ✅', hint: 'Tanggung jawab' },
+            { front: 'Sesuatu yang kita terima', back: 'Hak 🎁', hint: 'Setelah kewajiban' },
+            { front: 'Bekerja bersama-sama', back: 'Gotong royong 🤝', hint: 'Pekerjaan jadi ringan' },
+            { front: 'Rumah adat Jawa', back: 'Rumah Joglo 🏠', hint: 'Keberagaman' },
+            { front: 'Sikap terhadap perbedaan', back: 'Toleransi & saling menghargai ❤️', hint: 'Persatuan' }
+          ]
+        }
+      },
+      4: {
+        matematika: {
+          topics: [
+            { id: 'm4-1', icon: '🧩', title: 'KPK & FPB', summary: 'KPK = Kelipatan Persekutuan Terkecil. FPB = Faktor Persekutuan Terbesar.', examples: [{ text: 'KPK dari 4 dan 6 = 12' }, { text: 'FPB dari 12 dan 18 = 6' }], tip: '"Bertemu lagi" pakai KPK, "dibagi sama rata" pakai FPB!' },
+            { id: 'm4-2', icon: '📐', title: 'Pecahan Desimal, Luas & Sudut', summary: 'Luas Persegi = s×s, Persegi Panjang = p×l. Sudut Lancip (<90°), Siku-siku (=90°), Tumpul (>90°).', examples: [{ text: '3/4 = 0,75' }, { text: 'Luas p=10, l=6 → 60 cm²' }], tip: 'Sudut siku-siku berbentuk huruf L (90°)!' }
+          ],
+          flashcards: [
+            { front: 'KPK 4 dan 6', back: '12', hint: 'Kelipatan sama terkecil' },
+            { front: 'FPB 12 dan 18', back: '6', hint: 'Pembagi sama terbesar' },
+            { front: 'Desimal 3/4', back: '0,75', hint: '75/100' },
+            { front: 'Sudut 90°', back: 'Sudut Siku-siku 📐', hint: 'Tegak lurus' },
+            { front: 'Luas Persegi Panjang', back: 'panjang × lebar', hint: 'p × l' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e4-1', icon: '📝', title: 'Simple Present Tense', summary: 'Menyatakan kebiasaan/fakta. Subjek He/She/It memakai Verb + s/es.', examples: [{ text: 'She drinks milk every morning.', en: 'She drinks milk every morning' }, { text: 'They go to school together.', en: 'They go to school together' }], tip: 'He, She, It → tambah S!' },
+            { id: 'e4-2', icon: '📦', title: 'Prepositions & Adjectives', summary: 'Letak benda (in, on, under, beside) dan kata sifat (big, small, tall, short).', examples: [{ text: 'The cat is under the table.', en: 'The cat is under the table' }], tip: 'IN = di dalam, ON = di atas, UNDER = di bawah!' }
+          ],
+          flashcards: [
+            { front: 'Under', back: 'Di bawah ⬇️', hint: 'Preposition', speakText: 'Under' },
+            { front: 'Beside', back: 'Di samping ➡️', hint: 'Preposition', speakText: 'Beside' },
+            { front: 'She reads / I read', back: 'He/She/It pakai -s', hint: 'Simple Present', speakText: 'She reads. I read.' },
+            { front: 'Clean >< Dirty', back: 'Bersih >< Kotor', hint: 'Adjectives', speakText: 'Clean and Dirty' },
+            { front: 'Teacher', back: 'Guru 👩‍🏫', hint: 'Profesi', speakText: 'Teacher' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            { id: 'i4-1', icon: '🔗', title: 'Transitif, Intransitif & Imbuhan me-', summary: 'Transitif butuh objek (S-P-O), Intransitif tanpa objek. Rumus K-T-S-P luluh saat bertemu me-.', examples: [{ text: 'me- + sapu = menyapu (s luluh)' }, { text: 'me- + tulis = menulis (t luluh)' }], tip: 'Ingat rumus K-T-S-P luluh!' },
+            { id: 'i4-2', icon: '🖼️', title: 'Homonim & Teks Deskripsi', summary: 'Homonim = sama tulisan & bunyi, beda arti (contoh: bulan, bisa). Teks deskripsi melukiskan objek secara rinci.', examples: [{ text: 'Bisa = mampu / racun ular' }], tip: 'Lihat konteks kalimat untuk arti homonim!' }
+          ],
+          flashcards: [
+            { front: 'me- + potong', back: 'Memotong (p luluh)', hint: 'Rumus KTSP' },
+            { front: 'Kalimat Transitif', back: 'Memerlukan Objek (S-P-O)', hint: 'Contoh: Makan nasi' },
+            { front: 'Apa itu Homonim?', back: 'Sama ejaan/bunyi, beda arti', hint: 'Contoh: Bisa, Bulan' },
+            { front: 'ber- + ajar', back: 'Belajar', hint: 'Imbuhan ber-' },
+            { front: 'Teks Prosedur', back: 'Berisi langkah-langkah urut', hint: 'Petunjuk kerja' }
+          ]
+        },
+        pjok: {
+          topics: [
+            { id: 'p4-1', icon: '🏀', title: 'Permainan Bola Besar & Bola Kecil', summary: 'Bola besar: sepak bola, bola voli, bola basket. Bola kecil: kasti, bulu tangkis, tenis meja.', examples: [{ text: 'Passing bawah dalam bola voli' }, { text: 'Melempar dan memukul dalam permainan kasti' }], tip: 'Bermain olahraga selalu utamakan sportivitas!' },
+            { id: 'p4-2', icon: '🥋', title: 'Pencak Silat & Penanganan Cedera Ringan', summary: 'Pencak silat adalah seni bela diri asli Indonesia (kuda-kuda, pukulan, tangkisan). Luka lecet dibersihkan dengan air bersih lalu diberi antiseptik.', examples: [{ text: 'Sikap kuda-kuda memperkuat tumpuan kaki' }, { text: 'Kompres dingin untuk memar ringan' }], tip: 'Pencak silat digunakan untuk membela diri dan olahraga, bukan berkelahi!' }
+          ],
+          flashcards: [
+            { front: 'Contoh bola besar', back: 'Sepak bola, Voli, Basket ⚽🏀', hint: 'Permainan beregu' },
+            { front: 'Bela diri asli Indonesia', back: 'Pencak Silat 🥋', hint: 'Warisan budaya' },
+            { front: 'Tumpuan kaki pencak silat', back: 'Sikap Kuda-kuda 🦵', hint: 'Keseimbangan' },
+            { front: 'Pertolongan memar ringan', back: 'Kompres es / dingin 🧊', hint: 'P3K dasar' },
+            { front: 'Permainan kasti termasuk', back: 'Permainan bola kecil ⚾', hint: 'Lempar & pukul' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            { id: 'pp4-1', icon: '⚖️', title: 'Norma dalam Masyarakat', summary: 'Ada 4 norma: Norma Agama, Kesusilaan, Kesopanan, dan Hukum. Norma hukum memiliki sanksi tegas dari negara.', examples: [{ text: 'Norma Kesopanan: mencium tangan orang tua' }, { text: 'Norma Hukum: memakai helm saat naik motor' }], tip: 'Norma Hukum sifatnya mengikat dan punya sanksi tegas!' },
+            { id: 'pp4-2', icon: '🏛️', title: 'Sejarah Perumusan Pancasila', summary: 'Pancasila dirumuskan dalam sidang BPUPKI (tokoh: Moh. Yamin, Soepomo, Ir. Soekarno). Hari Lahir Pancasila diperingati 1 Juni.', examples: [{ text: '1 Juni 1945: Pidato Ir. Soekarno tentang Pancasila' }, { text: '18 Agustus 1945: Pengesahan Pancasila oleh PPKI' }], tip: '1 Juni = Hari Lahir Pancasila!' }
+          ],
+          flashcards: [
+            { front: 'Hari Lahir Pancasila', back: '1 Juni 🇮🇩', hint: 'Pidato Bung Karno' },
+            { front: 'Norma bersanksi tegas', back: 'Norma Hukum ⚖️', hint: 'Aturan negara' },
+            { front: 'Norma tata krama', back: 'Norma Kesopanan 🙏', hint: 'Sopan santun' },
+            { front: 'Pengesahan Pancasila', back: '18 Agustus 1945 (PPKI) 📜', hint: 'Sehari setelah merdeka' },
+            { front: 'Musyawarah mencapai', back: 'Mufakat 🤝', hint: 'Kesepakatan bersama' }
+          ]
+        }
+      },
+      5: {
+        matematika: {
+          topics: [
+            { id: 'm5-1', icon: '🚗', title: 'Kecepatan, Jarak, Waktu & Pecahan', summary: 'Segitiga J-K-W: Jarak = Kecepatan × Waktu. Penjumlahan pecahan harus samakan penyebut.', examples: [{ text: 'K=60 km/jam, W=2 jam → J=120 km' }, { text: '1/2 + 1/4 = 3/4' }], tip: 'Ingat segitiga J-K-W!' },
+            { id: 'm5-2', icon: '📦', title: 'Volume Kubus & Balok', summary: 'Volume Kubus = s × s × s (s³). Volume Balok = p × l × t.', examples: [{ text: 'Kubus s=5 cm → V = 125 cm³' }, { text: 'Balok 8×4×5 → V = 160 cm³' }], tip: 'Satuan volume selalu kubik (cm³)!' }
+          ],
+          flashcards: [
+            { front: 'Volume Kubus', back: 's × s × s (s³)', hint: 'Rusuk pangkat 3' },
+            { front: 'Volume Balok', back: 'p × l × t', hint: 'Panjang × lebar × tinggi' },
+            { front: 'Rumus Jarak', back: 'Kecepatan × Waktu', hint: 'J = K × W' },
+            { front: 'Rumus Debit', back: 'Volume ÷ Waktu', hint: 'Liter/menit' },
+            { front: '5³ = ?', back: '125', hint: '5 × 5 × 5' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e5-1', icon: '🏃', title: 'Present Continuous Tense', summary: 'Kegiatan yang SEDANG berlangsung: Subject + am/is/are + Verb-ing.', examples: [{ text: 'I am studying now.', en: 'I am studying now' }, { text: 'They are playing football.', en: 'They are playing football' }], tip: 'I→am, He/She/It→is, You/We/They→are!' },
+            { id: 'e5-2', icon: '🧭', title: 'Comparative, Superlative & Directions', summary: 'Lebih (-er + than), Paling (the -est). Petunjuk arah: go straight, turn left/right.', examples: [{ text: 'Taller than (lebih tinggi), The tallest (paling tinggi)', en: 'Taller than, The tallest' }], tip: 'Ada kata "than" → pakai -er!' }
+          ],
+          flashcards: [
+            { front: 'Go straight', back: 'Jalan lurus ⬆️', hint: 'Directions', speakText: 'Go straight' },
+            { front: 'Turn left', back: 'Belok kiri ⬅️', hint: 'Directions', speakText: 'Turn left' },
+            { front: 'Bigger than', back: 'Lebih besar daripada', hint: 'Comparative', speakText: 'Bigger than' },
+            { front: 'The fastest', back: 'Paling cepat', hint: 'Superlative', speakText: 'The fastest' },
+            { front: 'Headache', back: 'Sakit kepala 🤕', hint: 'Health', speakText: 'Headache' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            { id: 'i5-1', icon: '🎭', title: 'Majas & Pantun', summary: 'Personifikasi (benda mati seolah hidup), Hiperbola (berlebihan), Metafora (kiasan). Pantun bersajak a-b-a-b.', examples: [{ text: 'Personifikasi: "Angin berbisik lembut."' }, { text: 'Pantun: baris 1–2 sampiran, 3–4 isi.' }], tip: 'Personifikasi = Person (seperti manusia)!' },
+            { id: 'i5-2', icon: '⚖️', title: 'Fakta vs Opini & Kalimat Langsung', summary: 'Fakta = nyata & bisa dibuktikan. Opini = pendapat pribadi. Kalimat langsung memakai tanda petik ("...").', examples: [{ text: 'Fakta: Indonesia merdeka 17 Agustus 1945.' }], tip: 'Kata "menurutku" menandakan OPINI!' }
+          ],
+          flashcards: [
+            { front: 'Majas Personifikasi', back: 'Benda mati seolah hidup', hint: 'Ombak menari' },
+            { front: 'Majas Hiperbola', back: 'Berlebih-lebihan', hint: 'Harga selangit' },
+            { front: 'Rima Pantun', back: 'a - b - a - b', hint: 'Sajak silang' },
+            { front: 'Ciri Kalimat Langsung', back: 'Memakai tanda petik ("...")', hint: 'Ucapan langsung' },
+            { front: 'Tokoh berwatak baik', back: 'Protagonis', hint: 'Unsur cerita' }
+          ]
+        },
+        pjok: {
+          topics: [
+            { id: 'p5-1', icon: '🏊', title: 'Atletik, Renang & Kebugaran', summary: 'Atletik meliputi jalan, lari, lompat, dan lempar. Renang gaya dada melatih kekuatan otot dan pernapasan.', examples: [{ text: 'Start jongkok digunakan untuk lari jarak pendek (sprint)' }, { text: 'Lari bolak-balik (shuttle run) melatih kelincahan' }], tip: 'Selalu didampingi guru atau orang dewasa saat berenang!' },
+            { id: 'p5-2', icon: '🚭', title: 'Bahaya Rokok & Menjaga Kesehatan', summary: 'Rokok mengandung nikotin dan tar yang berbahaya bagi paru-paru dan jantung. Pilih gaya hidup sehat dan aktif bergerak.', examples: [{ text: 'Nikotin menyebabkan kecanduan' }, { text: 'Olahraga rutin menyehatkan jantung' }], tip: 'Katakan TIDAK pada rokok dan jajanan tidak sehat!' }
+          ],
+          flashcards: [
+            { front: 'Start lari jarak pendek', back: 'Start jongkok 🏃', hint: 'Sprint' },
+            { front: 'Induk olahraga atletik', back: 'Jalan, Lari, Lompat, Lempar 🏅', hint: 'Mother of sport' },
+            { front: 'Shuttle run melatih', back: 'Kelincahan (agility) ⚡', hint: 'Lari bolak-balik' },
+            { front: 'Zat berbahaya di rokok', back: 'Nikotin & Tar 🚭', hint: 'Merusak paru-paru' },
+            { front: 'Renang gaya katak', back: 'Gaya dada 🏊', hint: 'Teknik renang' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            { id: 'pp5-1', icon: '📜', title: 'Nilai Pancasila & UUD 1945', summary: 'Pancasila adalah dasar negara dan pandangan hidup bangsa. UUD 1945 adalah hukum dasar tertulis tertinggi di Indonesia.', examples: [{ text: 'Pasal 31 UUD 1945: Hak mendapat pendidikan' }, { text: 'Menjaga persatuan di lingkungan sekolah & masyarakat' }], tip: 'Pancasila menjadi pedoman sikap kita sehari-hari!' },
+            { id: 'pp5-2', icon: '🗺️', title: 'NKRI & Persatuan Bangsa', summary: 'Negara Kesatuan Republik Indonesia (NKRI) terdiri dari ribuan pulau dari Sabang sampai Merauke yang disatukan oleh Pancasila dan Bahasa Indonesia.', examples: [{ text: 'Sumpah Pemuda 28 Oktober 1928' }, { text: 'Menghormati adat istiadat daerah lain' }], tip: 'Bersatu kita teguh, bercerai kita runtuh!' }
+          ],
+          flashcards: [
+            { front: 'Dasar negara Indonesia', back: 'Pancasila 🦅', hint: '5 Sila' },
+            { front: 'Hukum dasar tertulis RI', back: 'UUD 1945 📜', hint: 'Konstitusi' },
+            { front: 'Hari Sumpah Pemuda', back: '28 Oktober 🇮🇩', hint: 'Tahun 1928' },
+            { front: 'Kepanjangan NKRI', back: 'Negara Kesatuan Republik Indonesia 🗺️', hint: 'Bentuk negara' },
+            { front: 'Bahasa persatuan RI', back: 'Bahasa Indonesia 🗣️', hint: 'Sumpah Pemuda' }
+          ]
+        }
+      },
+      6: {
+        matematika: {
+          topics: [
+            { id: 'm6-1', icon: '🌡️', title: 'Bilangan Bulat Negatif & Lingkaran', summary: 'Perkalian tanda sama → positif (+), beda → negatif (-). Luas Lingkaran = π × r² (π = 22/7 atau 3,14).', examples: [{ text: '(-6) × (-4) = 24' }, { text: 'r = 7 cm → Luas = 22/7 × 7 × 7 = 154 cm²' }], tip: 'Tanda SAMA jadi (+), tanda BEDA jadi (-)!' },
+            { id: 'm6-2', icon: '📈', title: 'Statistika (Mean, Median, Modus) & Persen', summary: 'Mean = rata-rata, Median = nilai tengah (urutkan dulu), Modus = paling sering muncul.', examples: [{ text: 'Data 6,7,7,8,9 → Modus=7, Median=7' }], tip: 'MO-dus = paling banyak M-uncul!' }
+          ],
+          flashcards: [
+            { front: 'Luas Lingkaran', back: 'π × r × r (πr²)', hint: 'π = 22/7 atau 3,14' },
+            { front: 'Keliling Lingkaran', back: 'π × d atau 2πr', hint: 'd = 2 × r' },
+            { front: '(-) × (-) = ?', back: 'Positif (+)', hint: 'Tanda sama' },
+            { front: 'Mean', back: 'Jumlah data ÷ Banyak data', hint: 'Rata-rata' },
+            { front: 'Median', back: 'Nilai tengah (data diurutkan)', hint: 'Urutkan dulu' }
+          ]
+        },
+        inggris: {
+          topics: [
+            { id: 'e6-1', icon: '⏪', title: 'Simple Past & Future Tense', summary: 'Past Tense (masa lampau: yesterday) pakai Verb 2. Future Tense (masa depan: tomorrow) pakai will + Verb 1.', examples: [{ text: 'She went to Bali yesterday. (go → went)', en: 'She went to Bali yesterday' }, { text: 'I will study tomorrow.', en: 'I will study tomorrow' }], tip: 'Setelah "will", kata kerja selalu kembali ke Verb 1!' }
+          ],
+          flashcards: [
+            { front: 'Go → Verb 2', back: 'Went (pergi - lampau)', hint: 'Irregular verb', speakText: 'Go, Went' },
+            { front: 'Eat → Verb 2', back: 'Ate (makan - lampau)', hint: 'Irregular verb', speakText: 'Eat, Ate' },
+            { front: 'Yesterday', back: 'Kemarin ⏪', hint: 'Past Tense', speakText: 'Yesterday' },
+            { front: 'Tomorrow', back: 'Besok 🚀', hint: 'Future Tense', speakText: 'Tomorrow' },
+            { front: 'No littering', back: 'Dilarang buang sampah', hint: 'Public Notice', speakText: 'No littering' }
+          ]
+        },
+        indonesia: {
+          topics: [
+            { id: 'i6-1', icon: '🌋', title: 'Teks Eksplanasi, Pidato & Kata Baku', summary: 'Eksplanasi menjelaskan sebab-akibat fenomena. Kata baku sesuai KBBI: Apotek, Praktik, Nasihat, Aktivitas, Ijazah.', examples: [{ text: 'Baku: Apotek (bukan apotik), Sistem (bukan sistim)' }, { text: 'Ungkapan: Rendah hati = tidak sombong' }], tip: 'Rendah hati = baik/tidak sombong, Rendah diri = minder!' }
+          ],
+          flashcards: [
+            { front: 'Apotik / Apotek?', back: 'Apotek ✅', hint: 'Kata Baku KBBI' },
+            { front: 'Praktik / Praktek?', back: 'Praktik ✅', hint: 'Kata Baku KBBI' },
+            { front: 'Rendah hati', back: 'Tidak sombong 😊', hint: 'Ungkapan' },
+            { front: 'Banting tulang', back: 'Bekerja keras 💪', hint: 'Ungkapan' },
+            { front: 'Teks Eksplanasi', back: 'Proses sebab-akibat fenomena', hint: 'Misal: Hujan' }
+          ]
+        },
+        pjok: {
+          topics: [
+            { id: 'p6-1', icon: '🤸', title: 'Senam Lantai & Kebugaran Jasmani', summary: 'Senam lantai meliputi guling depan (forward roll), guling belakang, dan sikap lilin di atas matras. Kebugaran mencakup kekuatan, daya tahan, kelenturan, dan kecepatan.', examples: [{ text: 'Matras digunakan untuk keamanan senam lantai' }, { text: 'Push-up melatih kekuatan otot lengan dan dada' }], tip: 'Lakukan senam lantai di atas matras dengan pengawasan guru!' },
+            { id: 'p6-2', icon: '🩺', title: 'Menjaga Kesehatan di Masa Pubertas', summary: 'Masa pubertas adalah masa peralihan anak menuju remaja. Penting menjaga kebersihan tubuh, organ reproduksi, rajin mandi, dan bergaul positif.', examples: [{ text: 'Mengganti pakaian bersih setelah berkeringat' }, { text: 'Memilih makanan bergizi & olahraga teratur' }], tip: 'Jangan malu bertanya kepada orang tua atau guru tentang perubahan tubuhmu!' }
+          ],
+          flashcards: [
+            { front: 'Alas untuk senam lantai', back: 'Matras 🤸', hint: 'Keamanan olahraga' },
+            { front: 'Push-up melatih otot', back: 'Lengan & dada 💪', hint: 'Kekuatan' },
+            { front: 'Sit-up melatih otot', back: 'Perut 🏋️', hint: 'Kekuatan' },
+            { front: 'Guling depan disebut', back: 'Forward roll 🤸', hint: 'Senam lantai' },
+            { front: 'Masa peralihan ke remaja', back: 'Masa Pubertas 🌱', hint: 'Kesehatan diri' }
+          ]
+        },
+        pancasila: {
+          topics: [
+            { id: 'pp6-1', icon: '🗳️', title: 'Demokrasi, Pemilu & Kepemimpinan', summary: 'Indonesia menganut demokrasi Pancasila. Pemilu dilaksanakan secara LUBER JURDIL (Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil).', examples: [{ text: 'Pemilihan ketua kelas secara musyawarah/voting' }, { text: 'Menerima hasil keputusan bersama dengan lapang dada' }], tip: 'Pemimpin yang baik selalu amanah dan mendengarkan rakyatnya!' },
+            { id: 'pp6-2', icon: '🌏', title: 'Pancasila di Era Globalisasi', summary: 'Globalisasi memudahkan informasi dari seluruh dunia. Kita harus menyaring budaya asing dengan nilai Pancasila dan mencintai produk dalam negeri.', examples: [{ text: 'Bangga memakai batik dan produk Indonesia' }, { text: 'Menggunakan internet dengan bijak dan sopan' }], tip: 'Ambil hal positif dari globalisasi, tetap pegang teguh nilai Pancasila!' }
+          ],
+          flashcards: [
+            { front: 'Asas Pemilu di Indonesia', back: 'LUBER JURDIL 🗳️', hint: 'Langsung, Umum, Bebas, Rahasia, Jujur, Adil' },
+            { front: 'Filter budaya asing', back: 'Nilai-nilai Pancasila 🦅', hint: 'Era globalisasi' },
+            { front: 'Cinta produk Indonesia', back: 'Pengamalan Sila ke-3 🇮🇩', hint: 'Persatuan Indonesia' },
+            { front: 'Kedaulatan berada di tangan', back: 'Rakyat 🏛️', hint: 'Demokrasi' },
+            { front: 'Sikap bijak berinternet', back: 'Sopan & cek kebenaran berita 📱', hint: 'Literasi digital' }
+          ]
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. DETERMINISTIC SEEDED 10-QUIZ × 20-QUESTION ENGINE (3.600 SOAL UNIK)
+       ========================================================================= */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rngInt = (rng, min, max) => Math.floor(rng() * (max - min + 1)) + min;
+    const rngPick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+    function rngShuffle(rng, arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+    function buildUniqueOptions(rng, correctStr, pool) {
+      const c = String(correctStr);
+      const set = new Set([c]);
+      for (const item of rngShuffle(rng, pool.map(String))) {
+        if (set.size >= 4) break;
+        if (item && item !== c) set.add(item);
+      }
+      let g = 1;
+      while (set.size < 4) {
+        const n = Number(c);
+        set.add(!Number.isNaN(n) && c.trim() !== '' ? String(n + g) : `Pilihan ${g}`);
+        g++;
+      }
+      const options = rngShuffle(rng, Array.from(set));
+      return { options, answer: options.indexOf(c) };
+    }
+    const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+    const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+
+    const QUIZ_THEMES = {
+      1: {
+        matematika: ['Bilangan 1–20', 'Penjumlahan Dasar', 'Pengurangan Dasar', 'Perbandingan (<, >, =)', 'Puluhan & Satuan', 'Pola Bilangan', 'Waktu Jam Bulat', 'Bangun Datar', 'Latihan Intensif', 'Evaluasi Akhir Kls 1'],
+        inggris: ['Greetings', 'Colors Around Us', 'Numbers 1–10', 'Cute Animals', 'My Body Parts', 'School Things', 'Fruits I Like', 'Simple Words', 'Latihan Intensif', 'Evaluasi Akhir Kls 1'],
+        indonesia: ['Huruf Vokal', 'Suku Kata', 'Nama Benda', 'Kata Ajaib', 'Kalimat Sapaan', 'Keluarga', 'Lawan Kata', 'Menyusun Kata', 'Latihan Intensif', 'Evaluasi Akhir Kls 1'],
+        pjok: ['Gerak Berjalan', 'Gerak Berlari', 'Gerak Melompat', 'Gerak di Tempat', 'Kebersihan Diri', 'Makanan Sehat', 'Pemanasan Dasar', 'Permainan Ceria', 'Latihan Intensif', 'Evaluasi Akhir Kls 1'],
+        pancasila: ['Garuda Pancasila', 'Simbol Sila 1–5', 'Bunyi Pancasila', 'Aturan di Rumah', 'Aturan di Sekolah', 'Hidup Rukun', 'Sopan Santun', 'Bendera & Lagu', 'Latihan Intensif', 'Evaluasi Akhir Kls 1']
+      },
+      2: {
+        matematika: [
+          'Memahami Bilangan 1–100 (1)', 'Memahami Bilangan 1–100 (2)', 'Memahami Bilangan 1–100 (3)',
+          'Penjumlahan hingga 100 (1)', 'Penjumlahan hingga 100 (2)', 'Penjumlahan hingga 100 (3)',
+          'Pengurangan hingga 100 (1)', 'Pengurangan hingga 100 (2)',
+          'Latihan Intensif (Campuran)', 'Evaluasi Akhir Kls 2'
+        ],
+        inggris: ['Family Members', 'Fruits & Food', 'Parts of Body', 'Classroom Objects', 'Numbers 11–20', 'To Be (am/is/are)', 'Simple Phrases', 'Daily Words', 'Latihan Intensif', 'Evaluasi Akhir Kls 2'],
+        indonesia: [
+          'Mengenal Perasaan (1)', 'Mengenal Perasaan (2)',
+          'Menjaga Kesehatan (1)', 'Menjaga Kesehatan (2)',
+          'Berhati-hati di Mana Saja (1)', 'Berhati-hati di Mana Saja (2)',
+          'Keluargaku Unik (1)', 'Keluargaku Unik (2)',
+          'Latihan Intensif (Campuran)', 'Evaluasi Akhir Kls 2'
+        ],
+        pjok: [
+          'Gerak Dasar Lokomotor (1)', 'Gerak Dasar Lokomotor (2)',
+          'Gerak Dasar Non-Lokomotor (1)', 'Gerak Dasar Non-Lokomotor (2)',
+          'Gerak Dasar Manipulatif (1)', 'Gerak Dasar Manipulatif (2)',
+          'Aktivitas Kebugaran Jasmani (1)', 'Aktivitas Kebugaran Jasmani (2)',
+          'Latihan Intensif (Campuran)', 'Evaluasi Akhir Kls 2'
+        ],
+        pancasila: [
+          'Mengenal Simbol Pancasila (1)', 'Mengenal Simbol Pancasila (2)', 'Mengenal Simbol Pancasila (3)', 'Mengenal Simbol Pancasila (4)',
+          'Pentingnya Mematuhi Peraturan (1)', 'Pentingnya Mematuhi Peraturan (2)', 'Pentingnya Mematuhi Peraturan (3)', 'Pentingnya Mematuhi Peraturan (4)',
+          'Latihan Intensif (Campuran)', 'Evaluasi Akhir Kls 2'
+        ]
+      },
+      3: {
+        matematika: ['Bilangan Ribuan', 'Perkalian 1–10', 'Pembagian 1–10', 'Pecahan Dasar', 'Keliling P. Panjang', 'Satuan Waktu', 'Satuan Berat', 'Keliling Persegi', 'Latihan Intensif', 'Evaluasi Akhir Kls 3'],
+        inggris: ['Days of Week', 'Months of Year', 'Hobbies', 'Telling Time', 'Places in Town', 'Weather', 'Daily Activities', 'Vocabulary Mix', 'Latihan Intensif', 'Evaluasi Akhir Kls 3'],
+        indonesia: ['Kata Depan', 'Ide Pokok', 'Sinonim', 'Antonim', 'Dongeng & Fabel', 'Unsur Cerita', 'Tanda Baca', 'Ejaan Dasar', 'Latihan Intensif', 'Evaluasi Akhir Kls 3'],
+        pjok: ['Kombinasi Lokomotor', 'Kombinasi Non-Lokomotor', 'Kombinasi Manipulatif', 'Senam Irama', 'Keseimbangan', 'Kelenturan', 'Istirahat Cukup', 'Makanan Bergizi', 'Latihan Intensif', 'Evaluasi Akhir Kls 3'],
+        pancasila: ['Hak di Rumah', 'Kewajiban di Sekolah', 'Gotong Royong', 'Kerja Sama', 'Suku & Bahasa', 'Rumah Adat', 'Toleransi', 'Sila 1–5', 'Latihan Intensif', 'Evaluasi Akhir Kls 3']
+      },
+      4: {
+        matematika: ['KPK & FPB', 'Pecahan Desimal', 'Pembulatan', 'Luas P. Panjang', 'Hitung Campuran', 'Jenis Sudut', 'Satuan Jarak', 'Luas Persegi', 'Latihan Intensif', 'Evaluasi Akhir Kls 4'],
+        inggris: ['Simple Present', 'Prepositions', 'Adjectives', 'Professions', 'Opposites', 'Daily Routines', 'Grammar Drill', 'Vocab Review', 'Latihan Intensif', 'Evaluasi Akhir Kls 4'],
+        indonesia: ['Kalimat Transitif', 'Imbuhan me- (KTSP)', 'Imbuhan ber- & ter-', 'Homonim', 'Teks Deskripsi', 'Paragraf Induktif', 'Teks Prosedur', 'Kata Hubung', 'Latihan Intensif', 'Evaluasi Akhir Kls 4'],
+        pjok: ['Sepak Bola', 'Bola Voli & Basket', 'Permainan Kasti', 'Pencak Silat', 'Kebugaran Jasmani', 'Senam Lantai', 'Renang Dasar', 'Penanganan Cedera', 'Latihan Intensif', 'Evaluasi Akhir Kls 4'],
+        pancasila: ['Norma Agama', 'Norma Kesusilaan', 'Norma Kesopanan', 'Norma Hukum', 'BPUPKI & PPKI', 'Hari Lahir Pancasila', 'Musyawarah', 'Persatuan', 'Latihan Intensif', 'Evaluasi Akhir Kls 4']
+      },
+      5: {
+        matematika: ['Operasi Pecahan', 'Kecepatan & Jarak', 'Debit & Volume', 'Skala Peta', 'Volume Balok', 'Pangkat Tiga', 'Volume Kubus', 'Perbandingan', 'Latihan Intensif', 'Evaluasi Akhir Kls 5'],
+        inggris: ['Present Continuous', 'Comparative', 'Superlative', 'Directions', 'Health & Sickness', 'Parts of House', 'Frequency Adverbs', 'Grammar Mix', 'Latihan Intensif', 'Evaluasi Akhir Kls 5'],
+        indonesia: ['Majas', 'Kalimat Langsung', 'Fakta vs Opini', 'Pantun', 'Tokoh Cerita', 'Surat Pribadi', 'Singkatan Baku', 'Imbuhan -kan', 'Latihan Intensif', 'Evaluasi Akhir Kls 5'],
+        pjok: ['Lari Jarak Pendek', 'Lompat & Lempar', 'Bola Besar', 'Bola Kecil', 'Pencak Silat', 'Kebugaran & Jantung', 'Renang Gaya Dada', 'Bahaya Rokok', 'Latihan Intensif', 'Evaluasi Akhir Kls 5'],
+        pancasila: ['Nilai Sila 1–5', 'UUD 1945', 'Sumpah Pemuda', 'NKRI', 'Keberagaman', 'Gotong Royong', 'Tanggung Jawab', 'Cinta Tanah Air', 'Latihan Intensif', 'Evaluasi Akhir Kls 5']
+      },
+      6: {
+        matematika: ['Bilangan Negatif', 'Perkalian Negatif', 'Luas Lingkaran', 'Volume Tabung', 'Persen & Diskon', 'Rasio & Perbandingan', 'Statistika (Mean)', 'Koordinat Kartesius', 'Latihan Intensif HOTS', 'Evaluasi Akhir SD'],
+        inggris: ['Simple Past', 'Irregular Verbs', 'Future Tense', 'Time Signals', 'Public Notices', 'Past vs Future', 'Grammar Mastery', 'Vocab Mastery', 'Latihan Intensif', 'Evaluasi Akhir SD'],
+        indonesia: ['Teks Eksplanasi', 'Pidato Persuasif', 'Ungkapan / Idiom', 'Peribahasa', 'Kata Baku KBBI', 'Kalimat Efektif', 'Struktur Pidato', 'EYD V Mastery', 'Latihan Intensif', 'Evaluasi Akhir SD'],
+        pjok: ['Senam Lantai', 'Senam Irama', 'Bola Besar', 'Atletik', 'Kebugaran Jasmani', 'Pencak Silat', 'Kesehatan Pubertas', 'P3K & Keselamatan', 'Latihan Intensif', 'Evaluasi Akhir SD'],
+        pancasila: ['Demokrasi Pancasila', 'Pemilu LUBER JURDIL', 'Kepemimpinan', 'Globalisasi', 'Cinta Produk RI', 'UUD 1945', 'Persatuan NKRI', 'Literasi Digital', 'Latihan Intensif', 'Evaluasi Akhir SD']
+      }
+    };
+
+    function makeMathQuestion(grade, topicNum, rng, idx) {
+      const names = ['Ani', 'Budi', 'Siti', 'Edo', 'Lani', 'Raka', 'Dina', 'Fajar'];
+      const items = ['apel', 'pensil', 'kelereng', 'buku', 'permen', 'jeruk'];
+      const t = topicNum <= 8 ? topicNum : (topicNum === 9 ? rngInt(rng, 1, 8) : ((idx % 8) + 1));
+
+      const numQ = (q, ans, explanation, allowNeg = false, suffix = '') => {
+        const pool = [];
+        for (const d of [-10, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 10, 12]) {
+          const v = ans + d;
+          if (!allowNeg && v < 0) continue;
+          pool.push(String(v) + suffix);
+        }
+        const { options, answer } = buildUniqueOptions(rng, String(ans) + suffix, pool);
+        return { q, options, answer, explanation };
+      };
+
+      if (grade === 1) {
+        if (t === 1) { const n = rngInt(rng, 2, 19); const after = rng() < 0.5; return numQ(after ? `Bilangan sesudah ${n} adalah ...` : `Bilangan sebelum ${n} adalah ...`, after ? n + 1 : n - 1, after ? `Setelah ${n} adalah ${n + 1}.` : `Sebelum ${n} adalah ${n - 1}.`); }
+        if (t === 2) { const a = rngInt(rng, 2, 12), b = rngInt(rng, 1, 8); return numQ(`Hasil dari ${a} + ${b} adalah ...`, a + b, `${a} + ${b} = ${a + b}.`); }
+        if (t === 3) { const a = rngInt(rng, 7, 20), b = rngInt(rng, 1, a - 1); return numQ(`Hasil dari ${a} - ${b} adalah ...`, a - b, `${a} - ${b} = ${a - b}.`); }
+        if (t === 4) { const a = rngInt(rng, 2, 19), b = rngInt(rng, 2, 19); const sym = a > b ? '>' : a < b ? '<' : '='; const { options, answer } = buildUniqueOptions(rng, sym, ['>', '<', '=', '+']); return { q: `Tanda perbandingan untuk ${a} ... ${b} adalah ...`, options, answer, explanation: `Karena ${a} ${sym} ${b}, tanda yang tepat adalah "${sym}".` }; }
+        if (t === 5) { const p = rngInt(rng, 1, 2), s = rngInt(rng, 0, 9); return numQ(`${p} puluhan + ${s} satuan = ...`, p * 10 + s, `${p * 10} + ${s} = ${p * 10 + s}.`); }
+        if (t === 6) { const step = rngPick(rng, [1, 2, 3]), st = rngInt(rng, 1, 8); return numQ(`Lanjutkan pola: ${st}, ${st + step}, ${st + 2 * step}, ...`, st + 3 * step, `Pola bertambah ${step}, jadi ${st + 3 * step}.`); }
+        if (t === 7) { const j = rngInt(rng, 1, 12); const hh = String(j).padStart(2, '0'); const { options, answer } = buildUniqueOptions(rng, `${hh}.00`, [`${String((j % 12) + 1).padStart(2, '0')}.00`, `${hh}.30`, `12.${hh}`]); return { q: `Jarum pendek di ${j}, jarum panjang di 12 menunjukkan pukul ...`, options, answer, explanation: `Jarum panjang di 12 artinya tepat, pukul ${hh}.00.` }; }
+        const name = rngPick(rng, names), item = rngPick(rng, items), a = rngInt(rng, 4, 12), b = rngInt(rng, 2, 7);
+        return numQ(`${name} punya ${a} ${item}, diberi ${b} ${item} lagi. Totalnya adalah ...`, a + b, `${a} + ${b} = ${a + b} ${item}.`);
+      }
+      if (grade === 2) {
+        // Pemetaan Kelas 2: Kuis 1–3 Bilangan 1–100, Kuis 4–6 Penjumlahan ≤100, Kuis 7–8 Pengurangan ≤100, Kuis 9–10 Campuran
+        const g2Topic = topicNum <= 3 ? 1 : topicNum <= 6 ? 2 : topicNum <= 8 ? 3 : ((idx % 3) + 1);
+        const namaSatuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+        const namaBil = (n) => {
+          if (n === 100) return 'seratus';
+          if (n < 10) return namaSatuan[n];
+          if (n === 10) return 'sepuluh';
+          if (n === 11) return 'sebelas';
+          if (n < 20) return `${namaSatuan[n - 10]} belas`;
+          const p = Math.floor(n / 10), s = n % 10;
+          return s === 0 ? `${namaSatuan[p]} puluh` : `${namaSatuan[p]} puluh ${namaSatuan[s]}`;
+        };
+
+        if (g2Topic === 1) {
+          const sub = idx % 5;
+          if (sub === 0) {
+            const p = rngInt(rng, 2, 9), s = rngInt(rng, 1, 9), n = p * 10 + s;
+            return numQ(`Nilai angka ${p} pada bilangan ${n} adalah ...`, p * 10, `Angka ${p} menempati tempat puluhan, nilainya ${p * 10}.`);
+          }
+          if (sub === 1) {
+            const p = rngInt(rng, 2, 9), s = rngInt(rng, 1, 9), n = p * 10 + s;
+            const { options, answer } = buildUniqueOptions(rng, namaBil(n), [namaBil(s * 10 + p), namaBil(Math.min(99, n + 10)), namaBil(Math.max(11, n - 1)), namaBil(Math.min(99, n + 1))]);
+            return { q: `Nama bilangan dari lambang ${n} adalah ...`, options, answer, explanation: `${n} dibaca "${namaBil(n)}".` };
+          }
+          if (sub === 2) {
+            const p = rngInt(rng, 3, 9), s = rngInt(rng, 1, 9);
+            return numQ(`${p} puluhan + ${s} satuan = ...`, p * 10 + s, `${p} puluhan (${p * 10}) + ${s} satuan = ${p * 10 + s}.`);
+          }
+          if (sub === 3) {
+            const a = rngInt(rng, 15, 95), b = rngInt(rng, 15, 95);
+            const sym = a > b ? '>' : a < b ? '<' : '=';
+            const { options, answer } = buildUniqueOptions(rng, sym, ['>', '<', '=', '+']);
+            return { q: `Tanda perbandingan yang tepat untuk ${a} ... ${b} adalah ...`, options, answer, explanation: `Karena ${a} ${sym} ${b}, tanda yang tepat adalah "${sym}".` };
+          }
+          const a = rngInt(rng, 12, 35), b = a + rngInt(rng, 8, 20), c = b + rngInt(rng, 8, 20);
+          const arr = rngShuffle(rng, [a, b, c]);
+          const ans = `${a}, ${b}, ${c}`;
+          const { options, answer } = buildUniqueOptions(rng, ans, [`${c}, ${b}, ${a}`, `${b}, ${a}, ${c}`, `${a}, ${c}, ${b}`]);
+          return { q: `Urutan bilangan ${arr.join(', ')} dari yang TERKECIL adalah ...`, options, answer, explanation: `Dari terkecil ke terbesar: ${ans}.` };
+        }
+
+        if (g2Topic === 2) {
+          const sub = idx % 4;
+          if (sub === 0) {
+            // Penjumlahan tanpa menyimpan
+            const p1 = rngInt(rng, 1, 5), p2 = rngInt(rng, 1, 9 - p1);
+            const s1 = rngInt(rng, 1, 5), s2 = rngInt(rng, 1, 9 - s1);
+            const a = p1 * 10 + s1, b = p2 * 10 + s2;
+            return numQ(`Hasil penjumlahan ${a} + ${b} = ...`, a + b, `Satuan: ${s1}+${s2}=${s1 + s2}, Puluhan: ${p1}+${p2}=${p1 + p2} → ${a + b}.`);
+          }
+          if (sub === 1) {
+            // Penjumlahan dengan teknik menyimpan (hasil <= 100)
+            const s1 = rngInt(rng, 5, 9), s2 = rngInt(rng, 10 - s1, 9);
+            const p1 = rngInt(rng, 1, 5), p2 = rngInt(rng, 1, 8 - p1);
+            const a = p1 * 10 + s1, b = p2 * 10 + s2;
+            return numQ(`Hasil dari ${a} + ${b} (dengan menyimpan) adalah ...`, a + b, `${s1}+${s2}=${s1 + s2} (tulis ${(s1 + s2) % 10}, simpan 1 puluhan), total = ${a + b}.`);
+          }
+          if (sub === 2) {
+            // Sifat pertukaran
+            const a = rngInt(rng, 12, 48), b = rngInt(rng, 11, 45);
+            return numQ(`Menurut sifat pertukaran: ${a} + ${b} = ... + ${a}`, b, `Pada penjumlahan berlaku a + b = b + a, jadi ${a} + ${b} = ${b} + ${a}.`);
+          }
+          const name = rngPick(rng, names), item = rngPick(rng, items);
+          const a = rngInt(rng, 22, 54), b = rngInt(rng, 14, 98 - a);
+          return numQ(`${name} memiliki ${a} ${item}, lalu membeli lagi ${b} ${item}. Jumlah ${item} ${name} sekarang adalah ...`, a + b, `${a} + ${b} = ${a + b} ${item}.`);
+        }
+
+        // g2Topic === 3: Pengurangan hingga 100
+        const sub = idx % 4;
+        if (sub === 0) {
+          // Pengurangan tanpa meminjam
+          const p1 = rngInt(rng, 4, 9), p2 = rngInt(rng, 1, p1 - 1);
+          const s1 = rngInt(rng, 4, 9), s2 = rngInt(rng, 1, s1);
+          const a = p1 * 10 + s1, b = p2 * 10 + s2;
+          return numQ(`Hasil pengurangan ${a} - ${b} = ...`, a - b, `Satuan: ${s1}-${s2}=${s1 - s2}, Puluhan: ${p1}-${p2}=${p1 - p2} → ${a - b}.`);
+        }
+        if (sub === 1) {
+          // Pengurangan dengan teknik meminjam
+          const s1 = rngInt(rng, 0, 6), s2 = rngInt(rng, s1 + 1, 9);
+          const p1 = rngInt(rng, 4, 9), p2 = rngInt(rng, 1, p1 - 2);
+          const a = p1 * 10 + s1, b = p2 * 10 + s2;
+          return numQ(`Hasil dari ${a} - ${b} (dengan meminjam) adalah ...`, a - b, `Pinjam 1 puluhan: ${s1 + 10}-${s2}=${s1 + 10 - s2}, puluhan tersisa ${p1 - 1}-${p2}=${p1 - 1 - p2} → ${a - b}.`);
+        }
+        if (sub === 2) {
+          // Hubungan penjumlahan & pengurangan
+          const a = rngInt(rng, 18, 45), b = rngInt(rng, 14, 45), tot = a + b;
+          return numQ(`Jika ${a} + ${b} = ${tot}, maka ${tot} - ${b} = ...`, a, `Pengurangan adalah kebalikan penjumlahan, jadi ${tot} - ${b} = ${a}.`);
+        }
+        const name = rngPick(rng, names), item = rngPick(rng, items);
+        const a = rngInt(rng, 45, 96), b = rngInt(rng, 12, a - 10);
+        return numQ(`${name} membawa ${a} ${item}, lalu dibagikan ${b} ${item} kepada temannya. Sisa ${item} ${name} adalah ...`, a - b, `${a} - ${b} = ${a - b} ${item}.`);
+      }
+      if (grade === 3) {
+        if (t === 1) { const a = rngInt(rng, 1200, 4500), b = rngInt(rng, 1100, 3400); return numQ(`${a} + ${b} = ...`, a + b, `${a} + ${b} = ${a + b}.`); }
+        if (t === 2) { const a = rngInt(rng, 4, 10), b = rngInt(rng, 4, 10); return numQ(`${a} × ${b} = ...`, a * b, `${a} × ${b} = ${a * b}.`); }
+        if (t === 3) { const b = rngInt(rng, 3, 9), q = rngInt(rng, 4, 10); return numQ(`${b * q} ÷ ${b} = ...`, q, `${b * q} ÷ ${b} = ${q}.`); }
+        if (t === 4) { const den = rngPick(rng, [3, 4, 5, 6, 8]), num = rngInt(rng, 1, den - 1); const { options, answer } = buildUniqueOptions(rng, `${num}/${den}`, [`${den}/${num}`, `1/${den}`, `${num}/${den + 1}`, `${num + 1}/${den}`]); return { q: `Kue dipotong ${den} bagian sama besar, diambil ${num} bagian. Pecahannya ...`, options, answer, explanation: `${num} dari ${den} bagian ditulis ${num}/${den}.` }; }
+        if (t === 5) { const p = rngInt(rng, 6, 15), l = rngInt(rng, 3, 9); return numQ(`Keliling persegi panjang (p=${p} cm, l=${l} cm) = ...`, 2 * (p + l), `2 × (${p} + ${l}) = ${2 * (p + l)} cm.`, false, ' cm'); }
+        if (t === 6) { const j = rngInt(rng, 2, 6); return numQ(`${j} jam = ... menit`, j * 60, `${j} × 60 = ${j * 60} menit.`, false, ' menit'); }
+        if (t === 7) { const kg = rngInt(rng, 2, 8); return numQ(`${kg} kg = ... gram`, kg * 1000, `${kg} × 1000 = ${kg * 1000} gram.`, false, ' gram'); }
+        const s = rngInt(rng, 5, 14); return numQ(`Keliling persegi dengan sisi ${s} cm adalah ...`, 4 * s, `4 × ${s} = ${4 * s} cm.`, false, ' cm');
+      }
+      if (grade === 4) {
+        if (t === 1) { const [a, b] = rngPick(rng, [[4,6],[6,8],[8,12],[9,12],[6,10],[10,15],[12,18]]); return rng() < 0.5 ? numQ(`KPK dari ${a} dan ${b} adalah ...`, lcm(a, b), `KPK(${a}, ${b}) = ${lcm(a, b)}.`) : numQ(`FPB dari ${a} dan ${b} adalah ...`, gcd(a, b), `FPB(${a}, ${b}) = ${gcd(a, b)}.`); }
+        if (t === 2) { const pick = rngPick(rng, [{f:'1/2',d:'0,5'},{f:'1/4',d:'0,25'},{f:'3/4',d:'0,75'},{f:'1/5',d:'0,2'},{f:'2/5',d:'0,4'},{f:'4/5',d:'0,8'}]); const { options, answer } = buildUniqueOptions(rng, pick.d, ['0,2','0,25','0,4','0,5','0,6','0,75','0,8']); return { q: `Bentuk desimal dari ${pick.f} adalah ...`, options, answer, explanation: `${pick.f} = ${pick.d}.` }; }
+        if (t === 3) { const n = rngInt(rng, 11, 98), r = Math.round(n / 10) * 10; return numQ(`Pembulatan ${n} ke puluhan terdekat adalah ...`, r, `Satuan ${n % 10} dibulatkan menjadi ${r}.`); }
+        if (t === 4) { const p = rngInt(rng, 6, 16), l = rngInt(rng, 4, 10); return numQ(`Luas persegi panjang (p=${p} cm, l=${l} cm) = ...`, p * l, `${p} × ${l} = ${p * l} cm².`, false, ' cm²'); }
+        if (t === 5) { const a = rngInt(rng, 4, 12), b = rngInt(rng, 3, 8), c = rngInt(rng, 5, 25); return numQ(`(${a} × ${b}) + ${c} = ...`, a * b + c, `${a * b} + ${c} = ${a * b + c}.`); }
+        if (t === 6) { const deg = rngPick(rng, [30, 45, 60, 90, 110, 135, 150]); const j = deg < 90 ? 'Sudut Lancip' : deg === 90 ? 'Sudut Siku-siku' : 'Sudut Tumpul'; const { options, answer } = buildUniqueOptions(rng, j, ['Sudut Lancip', 'Sudut Siku-siku', 'Sudut Tumpul', 'Sudut Lurus']); return { q: `Sudut ${deg}° termasuk jenis ...`, options, answer, explanation: `${deg}° adalah ${j}.` }; }
+        if (t === 7) { const km = rngInt(rng, 2, 12); return numQ(`${km} km = ... meter`, km * 1000, `${km} × 1000 = ${km * 1000} m.`, false, ' m'); }
+        const s = rngInt(rng, 5, 15); return numQ(`Luas persegi sisi ${s} cm = ...`, s * s, `${s} × ${s} = ${s * s} cm².`, false, ' cm²');
+      }
+      if (grade === 5) {
+        if (t === 1) { const den = rngPick(rng, [4, 5, 6, 8, 10]), a = rngInt(rng, 1, den - 2), b = rngInt(rng, 1, den - a); const ans = `${a + b}/${den}`; const { options, answer } = buildUniqueOptions(rng, ans, [`${a + b}/${den * 2}`, `${a + b + 1}/${den}`, `${Math.max(1, a + b - 1)}/${den}`, `${a}/${den}`]); return { q: `Hasil dari ${a}/${den} + ${b}/${den} = ...`, options, answer, explanation: `Jumlahkan pembilang: (${a}+${b})/${den} = ${ans}.` }; }
+        if (t === 2) { const k = rngInt(rng, 4, 9) * 10, w = rngInt(rng, 2, 5); return numQ(`Kecepatan ${k} km/jam selama ${w} jam menempuh jarak ...`, k * w, `Jarak = ${k} × ${w} = ${k * w} km.`, false, ' km'); }
+        if (t === 3) { const d = rngInt(rng, 5, 15), w = rngInt(rng, 2, 6); return numQ(`Debit ${d} liter/menit selama ${w} menit menghasilkan volume ...`, d * w, `Volume = ${d} × ${w} = ${d * w} liter.`, false, ' liter'); }
+        if (t === 4) { const jp = rngInt(rng, 2, 8), sk = rngPick(rng, [100000, 200000, 500000]); const km = (jp * sk) / 100000; return numQ(`Jarak peta ${jp} cm, skala 1 : ${sk.toLocaleString('id-ID')}. Jarak asli ...`, km, `${jp} × ${sk} cm = ${km} km.`, false, ' km'); }
+        if (t === 5) { const p = rngInt(rng, 4, 10), l = rngInt(rng, 3, 7), h = rngInt(rng, 2, 6); return numQ(`Volume balok (${p}×${l}×${h} cm) = ...`, p * l * h, `${p} × ${l} × ${h} = ${p * l * h} cm³.`, false, ' cm³'); }
+        if (t === 6) { const n = rngInt(rng, 2, 9); return numQ(`Hasil dari ${n}³ adalah ...`, n * n * n, `${n} × ${n} × ${n} = ${n * n * n}.`); }
+        if (t === 7) { const s = rngInt(rng, 3, 8); return numQ(`Volume kubus rusuk ${s} cm = ...`, s * s * s, `${s}³ = ${s * s * s} cm³.`, false, ' cm³'); }
+        const a = rngInt(rng, 2, 5), b = rngInt(rng, 3, 7), m = rngInt(rng, 2, 5); return numQ(`Perbandingan A:B = ${a}:${b}. Jika A = ${a * m}, maka B = ...`, b * m, `B = ${b} × ${m} = ${b * m}.`);
+      }
+      // Grade 6
+      if (t === 1) { const a = rngInt(rng, -20, -3), b = rngInt(rng, 4, 25); return numQ(`(${a}) + ${b} = ...`, a + b, `(${a}) + ${b} = ${a + b}.`, true); }
+      if (t === 2) { const a = rngInt(rng, -9, -2), b = rngInt(rng, -8, -2); return numQ(`(${a}) × (${b}) = ...`, a * b, `Negatif × Negatif = Positif (${a * b}).`, true); }
+      if (t === 3) { const r = rngPick(rng, [7, 14, 21]); const luas = (22 / 7) * r * r; return numQ(`Luas lingkaran r = ${r} cm (π = 22/7) adalah ...`, luas, `22/7 × ${r} × ${r} = ${luas} cm².`, false, ' cm²'); }
+      if (t === 4) { const h = rngInt(rng, 5, 15); return numQ(`Volume tabung r = 7 cm, t = ${h} cm (π = 22/7) adalah ...`, 154 * h, `154 × ${h} = ${154 * h} cm³.`, false, ' cm³'); }
+      if (t === 5) { const hrg = rngPick(rng, [20000, 40000, 50000, 80000, 100000]), d = rngPick(rng, [10, 20, 25]); const byr = hrg - (hrg * d) / 100; return numQ(`Harga Rp${hrg.toLocaleString('id-ID')} diskon ${d}%. Harga bayar ...`, byr, `Bayar = Rp${byr}.`, false, ' rupiah'); }
+      if (t === 6) { const a = rngInt(rng, 2, 5), b = rngInt(rng, 3, 6), k = rngInt(rng, 3, 6); return numQ(`Rasio L:P = ${a}:${b}. Total ${(a + b) * k} siswa. Banyak siswa P = ...`, b * k, `${b}/${a + b} × ${(a + b) * k} = ${b * k}.`); }
+      if (t === 7) { const b = rngInt(rng, 5, 8); const data = [b, b + 1, b + 2, b + 2, b + 5]; const mean = data.reduce((s, x) => s + x, 0) / 5; return numQ(`Rata-rata (mean) dari ${data.join(', ')} adalah ...`, mean, `Jumlah ÷ 5 = ${mean}.`); }
+      const x = rngInt(rng, -5, 5), y = rngInt(rng, -5, 5);
+      const { options, answer } = buildUniqueOptions(rng, `${x}`, [`${y}`, `${-x}`, `${x + y}`, `${x - 1}`]);
+      return { q: `Pada titik A(${x}, ${y}), nilai absis (sumbu X) adalah ...`, options, answer, explanation: `Angka pertama (${x}) adalah sumbu X.` };
+    }
+
+    const EN_BANKS = {
+      1: [{en:'Good morning',id:'Selamat pagi'},{en:'Good afternoon',id:'Selamat siang'},{en:'Good evening',id:'Selamat sore'},{en:'Good night',id:'Selamat tidur'},{en:'Thank you',id:'Terima kasih'},{en:'Goodbye',id:'Selamat tinggal'},{en:'Red',id:'Merah'},{en:'Blue',id:'Biru'},{en:'Yellow',id:'Kuning'},{en:'Green',id:'Hijau'},{en:'Black',id:'Hitam'},{en:'White',id:'Putih'},{en:'One',id:'Satu (1)'},{en:'Two',id:'Dua (2)'},{en:'Three',id:'Tiga (3)'},{en:'Four',id:'Empat (4)'},{en:'Five',id:'Lima (5)'},{en:'Six',id:'Enam (6)'},{en:'Seven',id:'Tujuh (7)'},{en:'Eight',id:'Delapan (8)'},{en:'Nine',id:'Sembilan (9)'},{en:'Ten',id:'Sepuluh (10)'},{en:'Cat',id:'Kucing'},{en:'Dog',id:'Anjing'},{en:'Bird',id:'Burung'},{en:'Fish',id:'Ikan'},{en:'Book',id:'Buku'},{en:'Bag',id:'Tas'},{en:'Apple',id:'Apel'},{en:'Banana',id:'Pisang'}],
+      2: [{en:'Father',id:'Ayah'},{en:'Mother',id:'Ibu'},{en:'Brother',id:'Saudara laki-laki'},{en:'Sister',id:'Saudara perempuan'},{en:'Grandfather',id:'Kakek'},{en:'Grandmother',id:'Nenek'},{en:'Mango',id:'Mangga'},{en:'Orange',id:'Jeruk'},{en:'Bread',id:'Roti'},{en:'Milk',id:'Susu'},{en:'Rice',id:'Nasi'},{en:'Egg',id:'Telur'},{en:'Head',id:'Kepala'},{en:'Eyes',id:'Mata'},{en:'Nose',id:'Hidung'},{en:'Ears',id:'Telinga'},{en:'Hand',id:'Tangan'},{en:'Foot',id:'Kaki'},{en:'Pencil',id:'Pensil'},{en:'Ruler',id:'Penggaris'},{en:'Table',id:'Meja'},{en:'Chair',id:'Kursi'},{en:'Eleven',id:'Sebelas (11)'},{en:'Twelve',id:'Dua belas (12)'},{en:'Twenty',id:'Dua puluh (20)'}],
+      3: [{en:'Monday',id:'Senin'},{en:'Tuesday',id:'Selasa'},{en:'Wednesday',id:'Rabu'},{en:'Thursday',id:'Kamis'},{en:'Friday',id:'Jumat'},{en:'Saturday',id:'Sabtu'},{en:'Sunday',id:'Minggu'},{en:'January',id:'Januari'},{en:'May',id:'Mei'},{en:'August',id:'Agustus'},{en:'December',id:'Desember'},{en:'Reading',id:'Membaca'},{en:'Swimming',id:'Berenang'},{en:'Drawing',id:'Menggambar'},{en:'Singing',id:'Bernyanyi'},{en:'Cooking',id:'Memasak'},{en:'Wake up',id:'Bangun tidur'},{en:'Sunny',id:'Cerah'},{en:'Rainy',id:'Hujan'},{en:'Library',id:'Perpustakaan'},{en:'Hospital',id:'Rumah sakit'},{en:'Market',id:'Pasar'}],
+      4: [{en:'Under',id:'Di bawah'},{en:'On',id:'Di atas (menempel)'},{en:'In',id:'Di dalam'},{en:'Beside',id:'Di samping'},{en:'Behind',id:'Di belakang'},{en:'Tall',id:'Tinggi'},{en:'Short',id:'Pendek'},{en:'Big',id:'Besar'},{en:'Small',id:'Kecil'},{en:'Clean',id:'Bersih'},{en:'Dirty',id:'Kotor'},{en:'Teacher',id:'Guru'},{en:'Doctor',id:'Dokter'},{en:'Farmer',id:'Petani'},{en:'Pilot',id:'Pilot'},{en:'Chef',id:'Koki'},{en:'Always',id:'Selalu'},{en:'Never',id:'Tidak pernah'},{en:'Fast',id:'Cepat'},{en:'Slow',id:'Lambat'}],
+      5: [{en:'Go straight',id:'Jalan lurus'},{en:'Turn left',id:'Belok kiri'},{en:'Turn right',id:'Belok kanan'},{en:'Crossroads',id:'Perempatan'},{en:'Headache',id:'Sakit kepala'},{en:'Toothache',id:'Sakit gigi'},{en:'Fever',id:'Demam'},{en:'Cough',id:'Batuk'},{en:'Living room',id:'Ruang tamu'},{en:'Bedroom',id:'Kamar tidur'},{en:'Kitchen',id:'Dapur'},{en:'Bathroom',id:'Kamar mandi'},{en:'Taller',id:'Lebih tinggi'},{en:'Bigger',id:'Lebih besar'},{en:'Faster',id:'Lebih cepat'},{en:'The tallest',id:'Paling tinggi'},{en:'The fastest',id:'Paling cepat'},{en:'Usually',id:'Biasanya'},{en:'Sometimes',id:'Kadang-kadang'}],
+      6: [{en:'Went',id:'Pergi (V2 go)'},{en:'Ate',id:'Makan (V2 eat)'},{en:'Saw',id:'Melihat (V2 see)'},{en:'Bought',id:'Membeli (V2 buy)'},{en:'Wrote',id:'Menulis (V2 write)'},{en:'Drank',id:'Minum (V2 drink)'},{en:'Yesterday',id:'Kemarin'},{en:'Last week',id:'Minggu lalu'},{en:'Tomorrow',id:'Besok'},{en:'Next week',id:'Minggu depan'},{en:'Keep clean',id:'Jaga kebersihan'},{en:'No smoking',id:'Dilarang merokok'},{en:'No littering',id:'Dilarang buang sampah'},{en:'Be quiet',id:'Harap tenang'},{en:'Visited',id:'Mengunjungi (V2)'},{en:'Played',id:'Bermain (V2)'},{en:'Studied',id:'Belajar (V2)'},{en:'Helped',id:'Membantu (V2)'}]
+    };
+
+    function makeEnglishQuestion(grade, quizNum, rng, idx) {
+      const bank = EN_BANKS[grade];
+      if (grade >= 2 && idx % 3 === 0) {
+        if (grade === 2) {
+          const s = rngPick(rng, [{s:'I',be:'am'},{s:'She',be:'is'},{s:'He',be:'is'},{s:'They',be:'are'},{s:'We',be:'are'}]);
+          const adj = rngPick(rng, ['happy','smart','kind','tall']);
+          const { options, answer } = buildUniqueOptions(rng, s.be, ['am','is','are','be']);
+          return { q: `Lengkapi: "${s.s} ... ${adj}."`, options, answer, explanation: `Pasangan "${s.s}" adalah "${s.be}".`, speakText: `${s.s} ${s.be} ${adj}` };
+        }
+        if (grade === 3) {
+          const j = rngInt(rng, 1, 11), half = rng() < 0.5;
+          const w = ['','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+          const ans = half ? `Half past ${w[j]}` : `${w[j]} o'clock`;
+          const { options, answer } = buildUniqueOptions(rng, ans, [`${w[j]} o'clock`, `Half past ${w[j]}`, `${w[j+1]||'twelve'} o'clock`, `Quarter past ${w[j]}`]);
+          return { q: `Pukul ${String(j).padStart(2,'0')}.${half?'30':'00'} dalam Bahasa Inggris adalah ...`, options, answer, explanation: `Jawabannya adalah "${ans}".`, speakText: `It is ${ans}` };
+        }
+        if (grade === 4) {
+          const it = rngPick(rng, [{s:'She',v:'drinks',b:'drink',o:'milk'},{s:'He',v:'reads',b:'read',o:'a book'},{s:'They',v:'go',b:'go',o:'to school'},{s:'We',v:'study',b:'study',o:'English'}]);
+          const { options, answer } = buildUniqueOptions(rng, it.v, [it.b, it.b+'s', it.b+'ing', it.b+'ed']);
+          return { q: `Simple Present: "${it.s} ... ${it.o} every day."`, options, answer, explanation: `Untuk subjek "${it.s}", kata kerja yang benar adalah "${it.v}".`, speakText: `${it.s} ${it.v} ${it.o} every day` };
+        }
+        if (grade === 5) {
+          const it = rngPick(rng, [{s:'I',be:'am',v:'reading'},{s:'She',be:'is',v:'cooking'},{s:'They',be:'are',v:'playing'}]);
+          const { options, answer } = buildUniqueOptions(rng, `${it.be} ${it.v}`, [`am ${it.v}`,`is ${it.v}`,`are ${it.v}`,it.v]);
+          return { q: `Present Continuous: "Look! ${it.s} ... now."`, options, answer, explanation: `Pasangan "${it.s}" adalah "${it.be} ${it.v}".`, speakText: `${it.s} ${it.be} ${it.v} now` };
+        }
+        const p = rngPick(rng, [{v1:'go',v2:'went',s:'to Bali yesterday'},{v1:'eat',v2:'ate',s:'fried rice last night'},{v1:'see',v2:'saw',s:'a lion yesterday'}]);
+        const { options, answer } = buildUniqueOptions(rng, p.v2, [p.v1, p.v1+'s', p.v1+'ing', p.v1+'ed']);
+        return { q: `Simple Past: "Raka ... ${p.s}."`, options, answer, explanation: `Verb 2 dari "${p.v1}" adalah "${p.v2}".`, speakText: `Raka ${p.v2} ${p.s}` };
+      }
+      const item = bank[(idx + quizNum * 3) % bank.length];
+      if ((idx + quizNum) % 2 === 0) {
+        const { options, answer } = buildUniqueOptions(rng, item.id, bank.map(x => x.id));
+        return { q: `Arti kata "${item.en}" adalah ...`, options, answer, explanation: `"${item.en}" artinya "${item.id}".`, speakText: item.en };
+      }
+      const { options, answer } = buildUniqueOptions(rng, item.en, bank.map(x => x.en));
+      return { q: `Bahasa Inggris dari "${item.id}" adalah ...`, options, answer, explanation: `"${item.id}" = "${item.en}".`, speakText: item.en };
+    }
+
+    const ID_BANKS = {
+      1: [{q:'Kata "bo-la" memiliki berapa suku kata?',a:'2 suku kata',d:['1 suku kata','3 suku kata','4 suku kata'],e:'bo - la = 2 suku kata.'},{q:'Kata "se-ko-lah" memiliki berapa suku kata?',a:'3 suku kata',d:['2 suku kata','4 suku kata','5 suku kata'],e:'se - ko - lah = 3 suku kata.'},{q:'Manakah huruf vokal?',a:'a, i, u, e, o',d:['b, c, d','k, l, m','p, q, r'],e:'Huruf vokal ada 5: a, i, u, e, o.'},{q:'Jika ditolong teman, kita ucapkan ...',a:'Terima kasih',d:['Maaf','Permisi','Halo'],e:'Ucapkan "Terima kasih".'},{q:'Jika berbuat salah, kita ucapkan ...',a:'Maaf',d:['Terima kasih','Tolong','Halo'],e:'Ucapkan "Maaf".'},{q:'Saat meminta bantuan, awali dengan ...',a:'Tolong',d:['Maaf','Permisi','Sampai jumpa'],e:'Awali dengan "Tolong".'},{q:'Saat lewat di depan guru, ucapkan ...',a:'Permisi',d:['Tolong','Terima kasih','Halo'],e:'Ucapkan "Permisi".'},{q:'Gabungan "bu" dan "ku" adalah ...',a:'buku',d:['kubu','buka','baku'],e:'bu + ku = buku.'},{q:'Lawan kata "besar" adalah ...',a:'kecil',d:['tinggi','panjang','luas'],e:'Lawan kata besar adalah kecil.'},{q:'Lawan kata "panas" adalah ...',a:'dingin',d:['hangat','terang','kering'],e:'Lawan kata panas adalah dingin.'},{q:'Lawan kata "siang" adalah ...',a:'malam',d:['pagi','sore','petang'],e:'Lawan kata siang adalah malam.'},{q:'Alat untuk menulis di buku adalah ...',a:'pensil',d:['penghapus','penggaris','tas'],e:'Pensil dipakai untuk menulis.'},{q:'Ayah dari ibu kita disebut ...',a:'Kakek',d:['Paman','Kakak','Adik'],e:'Ayah dari orang tua disebut Kakek.'},{q:'Ibu dari ayah kita disebut ...',a:'Nenek',d:['Bibi','Kakak','Tante'],e:'Ibu dari orang tua disebut Nenek.'}],
+      2: {
+        1: [
+          {q:'Saat mendapat hadiah ulang tahun, perasaan kita biasanya ...',a:'Senang',d:['Marah','Takut','Malu'],e:'Mendapat hadiah membuat hati gembira/senang.'},
+          {q:'Cara yang baik untuk menenangkan diri saat sedang marah adalah ...',a:'Tarik napas dalam-dalam dan berhitung 1–10',d:['Berteriak kencang','Melempar mainan','Memukul meja'],e:'Menarik napas dalam membantu hati menjadi tenang.'},
+          {q:'Ketika mainan kesayangan rusak, perasaan yang muncul biasanya ...',a:'Sedih',d:['Bangga','Terkejut','Gembira'],e:'Kehilangan atau rusaknya barang kesayangan menimbulkan rasa sedih.'},
+          {q:'Saat mendengar suara petir sangat keras tiba-tiba, kita merasa ...',a:'Terkejut',d:['Malu','Bangga','Senang'],e:'Suara keras tiba-tiba membuat kita terkejut.'},
+          {q:'Saat berhasil mendapat nilai bagus karena rajin belajar, kita merasa ...',a:'Bangga',d:['Takut','Sedih','Marah'],e:'Berhasil meraih prestasi menimbulkan rasa bangga.'},
+          {q:'Penulisan huruf kapital dan tanda titik yang benar adalah ...',a:'Rani merasa senang hari ini.',d:['rani merasa senang hari ini.','Rani Merasa Senang Hari Ini','rani merasa senang hari ini'],e:'Awal kalimat dan nama orang pakai huruf kapital, diakhiri titik (.).'},
+          {q:'Kalimat berita selalu diakhiri dengan tanda ...',a:'Titik (.)',d:['Tanya (?)','Koma (,)','Seru (!)'],e:'Kalimat berita diakhiri tanda titik (.).'},
+          {q:'Nama orang "budi" jika ditulis dengan ejaan yang benar adalah ...',a:'Budi',d:['budi','bUdi','budI'],e:'Huruf pertama nama orang selalu kapital.'},
+          {q:'Saat merasa takut di tempat gelap, sebaiknya kita ...',a:'Bercerita kepada orang tua',d:['Menangis terus-menerus','Berlari sembarangan','Marah pada teman'],e:'Bercerita kepada orang tua membuat kita merasa aman.'},
+          {q:'Wajah tersenyum lebar dan mata berbinar menunjukkan ekspresi ...',a:'Senang',d:['Marah','Sedih','Takut'],e:'Senyum lebar adalah ciri perasaan senang.'}
+        ],
+        2: [
+          {q:'Aturan 20-20-20 bermanfaat untuk menjaga kesehatan ...',a:'Mata',d:['Kaki','Telinga','Gigi'],e:'Aturan 20-20-20 menjaga mata agar tidak lelah saat menatap layar.'},
+          {q:'Dalam aturan 20-20-20, setiap 20 menit melihat layar kita istirahat selama ...',a:'20 detik',d:['20 jam','20 hari','2 detik'],e:'Istirahat 20 detik sambil melihat benda berjarak 20 kaki (±6 meter).'},
+          {q:'Kebiasaan yang BAIK untuk menjaga kesehatan mata adalah ...',a:'Membaca di tempat yang terang',d:['Membaca sambil tiduran','Menonton TV terlalu dekat','Main HP di ruang gelap'],e:'Membaca di tempat terang menjaga kesehatan mata.'},
+          {q:'Kebiasaan yang BURUK bagi mata adalah ...',a:'Menatap layar ponsel terlalu lama dan dekat',d:['Makan wortel','Istirahat cukup','Membaca duduk tegak'],e:'Menatap layar terlalu dekat membuat mata cepat lelah.'},
+          {q:'Sayuran yang kaya vitamin A dan baik untuk mata adalah ...',a:'Wortel',d:['Permen','Kerupuk','Es krim'],e:'Wortel mengandung vitamin A yang baik untuk mata.'},
+          {q:'Pada kalimat "Siti makan sayur bayam", kata "Siti" berperan sebagai ...',a:'Subjek (S)',d:['Predikat (P)','Objek (O)','Keterangan'],e:'Siti adalah pelaku kegiatan, disebut Subjek (S).'},
+          {q:'Pada kalimat "Edo minum susu hangat", kata "minum" berperan sebagai ...',a:'Predikat (P)',d:['Subjek (S)','Objek (O)','Keterangan'],e:'Minum adalah kata kerja/kegiatan, disebut Predikat (P).'},
+          {q:'Pada kalimat "Budi membaca buku cerita", kata "buku cerita" adalah ...',a:'Objek (O)',d:['Subjek (S)','Predikat (P)','Kata tanya'],e:'Buku cerita dikenai kegiatan membaca, disebut Objek (O).'},
+          {q:'Jika tabel menunjukkan 8 anak suka apel dan 5 anak suka jeruk, buah paling disukai adalah ...',a:'Apel',d:['Jeruk','Sama banyak','Tidak ada'],e:'8 lebih banyak dari 5, jadi apel paling disukai.'},
+          {q:'Agar tubuh sehat dan bugar, kita sebaiknya ...',a:'Olahraga teratur dan makan bergizi',d:['Begadang setiap malam','Jarang minum air','Makan permen saja'],e:'Olahraga teratur dan gizi seimbang menjaga kesehatan.'}
+        ],
+        3: [
+          {q:'Kalimat perintah atau peringatan diakhiri dengan tanda ...',a:'Tanda seru (!)',d:['Tanda tanya (?)','Tanda koma (,)','Tanda titik dua (:)'],e:'Kalimat perintah/peringatan memakai tanda seru (!).'},
+          {q:'Penulisan kata depan "di" yang benar adalah ...',a:'di sekolah',d:['disekolah','di-sekolah','diSekolah'],e:'Kata depan "di" yang menunjukkan tempat ditulis terpisah.'},
+          {q:'Penulisan awalan "di-" pada kata kerja yang benar adalah ...',a:'dibuka',d:['di buka','di-buka','diBuka'],e:'Awalan "di-" pada kata kerja ditulis digabung.'},
+          {q:'Langkah 4T sebelum menyeberang jalan diawali dengan ...',a:'Tunggu sebentar',d:['Teriak kencang','Tutup mata','Terus berlari'],e:'4T: Tunggu sebentar, Tengok kanan, Tengok kiri, Tengok kanan lagi.'},
+          {q:'Tempat khusus untuk pejalan kaki menyeberang jalan disebut ...',a:'Zebra cross',d:['Trotoar','Halte','Garasi'],e:'Zebra cross adalah jalur bergaris putih untuk menyeberang.'},
+          {q:'Lampu lalu lintas berwarna MERAH artinya kendaraan harus ...',a:'Berhenti',d:['Jalan terus','Berlari cepat','Belok kiri'],e:'Merah = berhenti, Kuning = hati-hati, Hijau = jalan.'},
+          {q:'Contoh kalimat peringatan memakai tanda seru yang tepat adalah ...',a:'Hati-hati, lantai ini licin!',d:['Siapa yang menyapu lantai!','Ibu pergi ke pasar!','Nama saya Edo!'],e:'Peringatan "Hati-hati, lantai ini licin!" tepat memakai (!).'},
+          {q:'Saat berada di rumah sendirian dan ada orang asing mengetuk pintu, sebaiknya ...',a:'Tidak membukakan pintu sembarangan',d:['Langsung membuka pintu','Ikut pergi dengannya','Memberi kunci rumah'],e:'Demi keselamatan, jangan membuka pintu untuk orang tak dikenal.'},
+          {q:'Benda berbahaya di rumah yang tidak boleh dibuat mainan adalah ...',a:'Korek api dan pisau',d:['Boneka kain','Buku gambar','Bola plastik'],e:'Korek api dan pisau berbahaya bagi anak-anak.'},
+          {q:'Manakah penulisan yang TEPAT untuk kata depan tempat?',a:'di rumah',d:['dirumah','di-rumah','diRumah'],e:'"rumah" adalah tempat, jadi ditulis terpisah: di rumah.'}
+        ],
+        4: [
+          {q:'Ayah dari ayah atau ibu kita biasa dipanggil ...',a:'Kakek',d:['Paman','Kakak','Sepupu'],e:'Orang tua laki-laki dari ayah/ibu disebut Kakek.'},
+          {q:'Saudara perempuan dari ibu atau ayah disebut ...',a:'Bibi / Tante',d:['Nenek','Kakak','Adik'],e:'Saudara perempuan orang tua disebut Bibi/Tante.'},
+          {q:'Kalimat "Ibu memasak sup ayam." adalah contoh kalimat ...',a:'Aktif',d:['Pasif','Tanya','Larangan'],e:'Subjek melakukan pekerjaan (me-) → Kalimat Aktif.'},
+          {q:'Bentuk kalimat PASIF dari "Ayah mencuci mobil." adalah ...',a:'Mobil dicuci Ayah.',d:['Ayah dicuci mobil.','Mobil mencuci Ayah.','Ayah menyuci mobil.'],e:'Objek menjadi subjek dan imbuhan me- berubah menjadi di-.'},
+          {q:'Kalimat "Kue itu dimakan oleh adik." adalah contoh kalimat ...',a:'Pasif',d:['Aktif','Perintah','Seruan'],e:'Memakai awalan di- (dikenai pekerjaan) → Kalimat Pasif.'},
+          {q:'Manakah contoh kalimat FAKTA?',a:'Keluarga Lani memiliki 4 anggota keluarga.',d:['Menurutku, kue ibu paling enak sedunia.','Rumah itu terlihat sangat keren.','Sepertinya besok akan menyenangkan.'],e:'Fakta adalah kenyataan yang dapat dibuktikan.'},
+          {q:'Manakah contoh kalimat OPINI (pendapat)?',a:'Menurutku, liburan ke pantai lebih seru daripada ke gunung.',d:['Ibu lahir di Bandung.','Ayah bekerja sebagai dokter.','Adik berumur 5 tahun.'],e:'Kata "menurutku" menunjukkan pendapat pribadi (opini).'},
+          {q:'Manfaat bekerja sama dan berbagi tugas di rumah adalah ...',a:'Pekerjaan cepat selesai dan keluarga rukun',d:['Rumah menjadi berantakan','Semua anggota keluarga lelah','Terjadi pertengkaran'],e:'Kerja sama meringankan pekerjaan dan mempererat kerukunan.'},
+          {q:'Setiap keluarga memiliki kebiasaan yang berbeda-beda. Sikap kita sebaiknya ...',a:'Saling menghargai keunikan keluarga lain',d:['Mengejek keluarga lain','Memaksa semua sama','Tidak mau berteman'],e:'Keberagaman keluarga harus saling dihargai.'},
+          {q:'Bentuk kalimat AKTIF dari "Buku dibaca oleh Rani." adalah ...',a:'Rani membaca buku.',d:['Buku membaca Rani.','Rani dibaca buku.','Membaca Rani buku.'],e:'Subjek pelaku (Rani) + predikat me- (membaca) + objek (buku).'}
+        ]
+      },
+      3: [{q:'Penulisan kata depan tempat yang benar adalah ...',a:'di sekolah',d:['disekolah','di-sekolah','diSekolah'],e:'Kata depan tempat ditulis terpisah.'},{q:'Penulisan kata kerja berimbuhan "di-" yang benar adalah ...',a:'dimakan',d:['di makan','di-makan','diMakan'],e:'Imbuhan kata kerja ditulis digabung.'},{q:'Gagasan utama dalam paragraf disebut ...',a:'Ide pokok',d:['Judul','Sinonim','Antonim'],e:'Inti paragraf disebut ide pokok.'},{q:'Sinonim dari "indah" adalah ...',a:'elok',d:['buruk','jelek','kusam'],e:'Indah = elok.'},{q:'Antonim dari "jauh" adalah ...',a:'dekat',d:['panjang','tinggi','lebar'],e:'Lawan kata jauh adalah dekat.'},{q:'Dongeng dengan tokoh hewan disebut ...',a:'Fabel',d:['Legenda','Mite','Berita'],e:'Fabel bertokoh binatang.'},{q:'Pesan moral dalam cerita disebut ...',a:'Amanat',d:['Alur','Latar','Tokoh'],e:'Pesan moral disebut amanat.'},{q:'Tempat dan waktu cerita disebut ...',a:'Latar',d:['Tokoh','Amanat','Judul'],e:'Latar adalah tempat, waktu, suasana.'},{q:'Antonim dari "hemat" adalah ...',a:'boros',d:['irit','cermat','rajin'],e:'Lawan kata hemat adalah boros.'},{q:'Pelaku dalam cerita disebut ...',a:'Tokoh',d:['Latar','Amanat','Alur'],e:'Pelaku cerita disebut tokoh.'}],
+      4: [{q:'Kalimat yang memerlukan objek (S-P-O) disebut ...',a:'Transitif',d:['Intransitif','Pasif','Tanya'],e:'Transitif memerlukan objek.'},{q:'Kalimat tanpa objek disebut ...',a:'Intransitif',d:['Transitif','Aktif','Majemuk'],e:'Intransitif tidak memerlukan objek.'},{q:'me- + "sapu" menjadi ...',a:'menyapu',d:['mesapu','mensapu','mengsapu'],e:'Huruf s luluh (KTSP) → menyapu.'},{q:'me- + "tulis" menjadi ...',a:'menulis',d:['metulis','mentulis','mengtulis'],e:'Huruf t luluh (KTSP) → menulis.'},{q:'me- + "potong" menjadi ...',a:'memotong',d:['mepotong','mempotong','menpotong'],e:'Huruf p luluh (KTSP) → memotong.'},{q:'ber- + "ajar" menjadi ...',a:'belajar',d:['berajar','beajar','berlajar'],e:'Bentuk baku ber- + ajar = belajar.'},{q:'Kata sama ejaan & bunyi tapi beda arti disebut ...',a:'Homonim',d:['Sinonim','Antonim','Akronim'],e:'Homonim (contoh: bisa, bulan).'},{q:'Teks yang melukiskan objek secara rinci disebut ...',a:'Teks Deskripsi',d:['Teks Prosedur','Teks Berita','Pantun'],e:'Teks deskripsi menggambarkan objek.'},{q:'Teks berisi langkah-langkah urut disebut ...',a:'Teks Prosedur',d:['Teks Deskripsi','Fabel','Puisi'],e:'Teks prosedur berisi langkah kerja.'},{q:'Paragraf dengan kalimat utama di akhir disebut ...',a:'Induktif',d:['Deduktif','Deskriptif','Naratif'],e:'Induktif = kalimat utama di akhir.'}],
+      5: [{q:'"Angin berbisik lembut." memakai majas ...',a:'Personifikasi',d:['Hiperbola','Metafora','Ironi'],e:'Benda mati seolah hidup = Personifikasi.'},{q:'"Suaranya membelah angkasa." memakai majas ...',a:'Hiperbola',d:['Personifikasi','Metafora','Asosiasi'],e:'Berlebih-lebihan = Hiperbola.'},{q:'"Rina adalah bintang kelas." memakai majas ...',a:'Metafora',d:['Hiperbola','Personifikasi','Ironi'],e:'Kiasan langsung = Metafora.'},{q:'Ciri kalimat langsung memakai ...',a:'Tanda petik ("...")',d:['Kurung ()','Hubung (-)','Titik dua (:)'],e:'Kalimat langsung diapit tanda petik.'},{q:'Manakah kalimat FAKTA?',a:'Indonesia merdeka 17 Agustus 1945.',d:['Bakso paling enak.','Film itu seru.','Sebaiknya pergi besok.'],e:'Fakta dapat dibuktikan kebenarannya.'},{q:'Rima pantun yang benar adalah ...',a:'a-b-a-b',d:['a-a-b-b','a-b-b-a','a-a-a-b'],e:'Pantun bersajak a-b-a-b.'},{q:'Baris 1–2 pada pantun disebut ...',a:'Sampiran',d:['Isi','Amanat','Judul'],e:'Baris 1–2 sampiran, baris 3–4 isi.'},{q:'Tokoh berwatak baik disebut ...',a:'Protagonis',d:['Antagonis','Tritagonis','Figuran'],e:'Protagonis = berwatak baik.'},{q:'Tokoh berwatak jahat/penentang disebut ...',a:'Antagonis',d:['Protagonis','Utama','Tambahan'],e:'Antagonis = penentang.'}],
+      6: [{q:'Teks yang menjelaskan proses fenomena alam disebut ...',a:'Teks Eksplanasi',d:['Deskripsi','Narasi','Anekdot'],e:'Teks eksplanasi menjelaskan sebab-akibat fenomena.'},{q:'Tujuan pidato persuasif adalah ...',a:'Mengajak dan meyakinkan pendengar',d:['Menghibur saja','Mendongeng','Melaporkan cuaca'],e:'Persuasif = mengajak/membujuk.'},{q:'Arti ungkapan "rendah hati" adalah ...',a:'Tidak sombong',d:['Minder','Pemarah','Sombong'],e:'Rendah hati = tidak sombong.'},{q:'Arti ungkapan "banting tulang" adalah ...',a:'Bekerja keras',d:['Jatuh sakit','Patah semangat','Olahraga'],e:'Banting tulang = bekerja keras.'},{q:'Arti ungkapan "buah tangan" adalah ...',a:'Oleh-oleh',d:['Hasil panen','Anak kandung','Karya'],e:'Buah tangan = oleh-oleh.'},{q:'Kata BAKU sesuai KBBI adalah ...',a:'Apotek',d:['Apotik','Apoteek','Apothik'],e:'Baku = Apotek.'},{q:'Kata BAKU sesuai KBBI adalah ...',a:'Praktik',d:['Praktek','Prakteek','Prahktik'],e:'Baku = Praktik.'},{q:'Kata BAKU sesuai KBBI adalah ...',a:'Nasihat',d:['Nasehat','Nashiat','Nasiyat'],e:'Baku = Nasihat.'},{q:'Kata BAKU sesuai KBBI adalah ...',a:'Aktivitas',d:['Aktifitas','Aktipitas','Acktivitas'],e:'Baku = Aktivitas.'},{q:'Kata BAKU sesuai KBBI adalah ...',a:'Ijazah',d:['Ijasah','Ijazaa','Izajah'],e:'Baku = Ijazah.'}]
+    };
+
+    const PJOK_BANKS = {
+      1: [
+        {q:'Gerak berpindah tempat dari satu titik ke titik lain disebut ...',a:'Lokomotor',d:['Non-lokomotor','Manipulatif','Diam'],e:'Berjalan dan berlari adalah gerak lokomotor.'},
+        {q:'Saat berjalan, pandangan mata sebaiknya mengarah ke ...',a:'Depan',d:['Belakang','Bawah terus','Samping terus'],e:'Pandangan lurus ke depan agar tidak menabrak.'},
+        {q:'Agar tubuh bersih dan segar, kita mandi minimal ... sehari.',a:'2 kali',d:['1 kali seminggu','5 kali','Tidak perlu'],e:'Mandi 2 kali sehari (pagi dan sore).'},
+        {q:'Sebelum makan kita harus mencuci tangan menggunakan ...',a:'Air mengalir dan sabun',d:['Pasir','Kertas','Tisu kering saja'],e:'Sabun dan air mengalir membunuh kuman.'},
+        {q:'Contoh gerak di tempat (non-lokomotor) adalah ...',a:'Mengayun lengan',d:['Berlari kencang','Melompat jauh','Berjalan maju'],e:'Mengayun lengan dilakukan di tempat.'},
+        {q:'Menggosok gigi sebaiknya dilakukan setelah makan dan sebelum ...',a:'Tidur malam',d:['Berlari','Bermain bola','Mandi pagi saja'],e:'Gosok gigi sebelum tidur menjaga gigi dari kuman.'}
+      ],
+      2: {
+        1: [
+          {q:'Gerak berpindah tempat dari satu tempat ke tempat lain disebut gerak ...',a:'Lokomotor',d:['Non-lokomotor','Manipulatif','Statis'],e:'Lokomotor = gerak berpindah tempat.'},
+          {q:'Contoh gerak dasar lokomotor adalah ...',a:'Berjalan, berlari, dan melompat',d:['Memutar lengan','Membungkuk','Mengayun tangan'],e:'Berjalan, berlari, dan melompat berpindah tempat.'},
+          {q:'Perbedaan melompat dan meloncat adalah melompat menggunakan tolakan ...',a:'Satu kaki',d:['Dua kaki','Dua tangan','Kepala'],e:'Melompat = 1 kaki, Meloncat = 2 kaki.'},
+          {q:'Meloncat seperti katak dilakukan dengan tolakan ...',a:'Dua kaki bersamaan',d:['Satu kaki','Satu tangan','Lutut'],e:'Meloncat memakai tolakan dua kaki secara bersamaan.'},
+          {q:'Berlari berkelok-kelok (zig-zag) berguna untuk melatih ...',a:'Kelincahan',d:['Kekuatan leher','Tidur nyenyak','Daya ingat'],e:'Lari zig-zag melatih kelincahan gerak.'},
+          {q:'Saat berjalan maju, ayunan tangan dan langkah kaki dilakukan secara ...',a:'Berlawanan dan seimbang',d:['Sama sisi','Tidak bergerak','Disilangkan'],e:'Kaki kiri maju bersama tangan kanan agar seimbang.'},
+          {q:'Gerakan berpindah tempat dengan satu kaki secara berulang disebut ...',a:'Berjingkat (engklek)',d:['Membungkuk','Memutar badan','Duduk'],e:'Berjingkat dilakukan dengan satu kaki berpindah tempat.'},
+          {q:'Saat mendarat setelah melompat, posisi kedua lutut sebaiknya ...',a:'Sedikit ditekuk (mengeper)',d:['Lurus kaku','Ditekuk ke belakang','Dilipat'],e:'Lutut sedikit ditekuk untuk meredam benturan agar aman.'}
+        ],
+        2: [
+          {q:'Gerak yang dilakukan di tempat tanpa berpindah posisi disebut gerak ...',a:'Non-lokomotor',d:['Lokomotor','Manipulatif','Atletik'],e:'Non-lokomotor = gerak di tempat (tidak berpindah).'},
+          {q:'Manakah yang termasuk contoh gerak dasar non-lokomotor?',a:'Memutar lengan dan meliukkan badan',d:['Berlari cepat','Menendang bola','Melompat tali'],e:'Memutar lengan dan meliukkan badan dilakukan di tempat.'},
+          {q:'Gerakan membungkukkan badan ke bawah berguna untuk melatih ...',a:'Kelenturan otot punggung dan kaki',d:['Kecepatan lari','Kekuatan melempar','Ketajaman mata'],e:'Membungkuk melatih kelenturan tubuh.'},
+          {q:'Menekuk lutut di tempat termasuk gerak dasar ...',a:'Non-lokomotor',d:['Lokomotor','Manipulatif','Berlari'],e:'Menekuk lutut tidak berpindah tempat.'},
+          {q:'Gerakan menirukan pohon tertiup angin ke kiri dan kanan adalah ...',a:'Meliukkan badan',d:['Berlari zig-zag','Melempar bola','Meloncat'],e:'Meliukkan badan dilakukan di tempat.'},
+          {q:'Mengayun kedua lengan ke depan dan belakang dilakukan saat ...',a:'Pemanasan di tempat',d:['Tidur','Menendang bola','Berlari sprint'],e:'Mengayun lengan adalah gerak non-lokomotor saat pemanasan.'},
+          {q:'Memutar pinggang ke kiri dan kanan melatih kelenturan otot ...',a:'Pinggang',d:['Jari kaki','Telinga','Dahi'],e:'Memutar pinggang melenturkan otot pinggang.'},
+          {q:'Menjaga keseimbangan dengan berdiri satu kaki di tempat termasuk gerak ...',a:'Non-lokomotor',d:['Lokomotor','Manipulatif','Lari'],e:'Karena dilakukan di tempat tanpa berpindah.'}
+        ],
+        3: [
+          {q:'Gerak tubuh yang menggunakan alat atau benda seperti bola disebut gerak ...',a:'Manipulatif',d:['Lokomotor','Non-lokomotor','Diam'],e:'Manipulatif = gerak memakai alat/benda.'},
+          {q:'Manakah yang termasuk contoh gerak dasar manipulatif?',a:'Melempar, menangkap, dan menendang bola',d:['Berjalan mundur','Meliukkan badan','Membungkuk'],e:'Melempar, menangkap, dan menendang menggunakan bola.'},
+          {q:'Saat menangkap bola, pandangan mata harus tertuju ke ...',a:'Arah datangnya bola',d:['Bawah lantai','Langit','Belakang'],e:'Melihat arah bola agar tangkapan tepat.'},
+          {q:'Lemparan bola yang lintasannya tinggi melengkung ke atas disebut lemparan ...',a:'Melambung',d:['Menyusur tanah','Mendatar','Memantul'],e:'Lemparan melambung arahnya tinggi melengkung.'},
+          {q:'Gerakan membawa bola dengan kaki sambil berlari disebut ...',a:'Menggiring bola',d:['Menangkap bola','Memukul bola','Melambung bola'],e:'Menggiring bola (dribbling) dilakukan dalam sepak bola.'},
+          {q:'Memantul-mantulkan bola ke lantai menggunakan tangan terdapat pada permainan ...',a:'Bola basket',d:['Bulu tangkis','Lari estafet','Senam lantai'],e:'Memantulkan bola adalah gerak manipulatif bola basket.'},
+          {q:'Menendang bola dalam permainan sepak bola dilakukan menggunakan ...',a:'Kaki',d:['Tangan','Siku','Punggung'],e:'Sepak bola dimainkan dengan menendang bola pakai kaki.'},
+          {q:'Memukul bola menggunakan tongkat pemukul termasuk gerak ...',a:'Manipulatif',d:['Lokomotor','Non-lokomotor','Keseimbangan'],e:'Menggunakan alat (bola dan pemukul) = manipulatif.'}
+        ],
+        4: [
+          {q:'Kegiatan yang wajib dilakukan SEBELUM berolahraga agar tidak cedera adalah ...',a:'Pemanasan',d:['Makan banyak','Tidur siang','Pendinginan'],e:'Pemanasan menyiapkan otot dan sendi sebelum olahraga.'},
+          {q:'Kegiatan peregangan ringan SETELAH selesai berolahraga disebut ...',a:'Pendinginan',d:['Pemanasan','Lari cepat','Meloncat'],e:'Pendinginan membantu tubuh kembali rileks setelah olahraga.'},
+          {q:'Berdiri satu kaki dengan kedua tangan direntangkan (sikap kapal terbang) melatih ...',a:'Keseimbangan',d:['Kecepatan','Kekuatan gigi','Tinggi badan'],e:'Sikap kapal terbang melatih keseimbangan tubuh.'},
+          {q:'Latihan mendorong tembok dan permainan gerobak dorong melatih kekuatan otot ...',a:'Lengan dan bahu',d:['Leher','Jari kaki','Mata'],e:'Mendorong tembok melatih kekuatan otot lengan.'},
+          {q:'Peregangan otot lengan, punggung, dan kaki berguna untuk melatih ...',a:'Kelenturan tubuh',d:['Kecepatan berlari','Ketinggian lompatan','Rasa kantuk'],e:'Peregangan melatih kelenturan (fleksibilitas).'},
+          {q:'Salah satu manfaat memiliki tubuh yang bugar adalah ...',a:'Tidak mudah lelah dan semangat belajar',d:['Cepat mengantuk','Mudah sakit','Malas bergerak'],e:'Tubuh bugar membuat aktivitas sehari-hari penuh semangat.'},
+          {q:'Selain olahraga teratur, agar tubuh tetap bugar kita juga perlu ...',a:'Istirahat cukup dan makan bergizi',d:['Begadang tiap malam','Jarang minum air','Makan permen terus'],e:'Istirahat cukup dan gizi seimbang melengkapi kebugaran.'},
+          {q:'Berjalan di atas garis lurus atau balok titian melatih ...',a:'Keseimbangan',d:['Kekuatan tangan','Daya ledak','Kecepatan'],e:'Berjalan di garis lurus melatih keseimbangan.'}
+        ]
+      },
+      3: [
+        {q:'Menggabungkan lari lalu melompat adalah contoh ...',a:'Kombinasi gerak lokomotor',d:['Gerak diam','Senam lantai','Bela diri'],e:'Lari dan lompat keduanya gerak lokomotor.'},
+        {q:'Senam yang dilakukan mengikuti irama musik atau ketukan disebut ...',a:'Senam irama',d:['Senam lantai','Atletik','Renang'],e:'Senam irama / ritmik mengikuti ketukan.'},
+        {q:'Sayur dan buah merupakan sumber utama ...',a:'Vitamin dan mineral',d:['Lemak jenuh','Gula murni','Pewarna'],e:'Sayur & buah kaya vitamin dan mineral.'},
+        {q:'Anak usia SD sebaiknya tidur malam selama ...',a:'8–10 jam',d:['2–3 jam','4 jam','15 jam'],e:'Tidur 8–10 jam membantu pertumbuhan.'},
+        {q:'Saat mendarat dari lompatan, lutut ditekuk agar ...',a:'Meredam benturan dan tidak cedera',d:['Terjatuh','Lebih cepat','Kaki kaku'],e:'Lutut mengeper meredam benturan.'}
+      ],
+      4: [
+        {q:'Sepak bola, bola voli, dan bola basket termasuk permainan ...',a:'Bola besar',d:['Bola kecil','Atletik','Bela diri'],e:'Ketiganya menggunakan bola berukuran besar.'},
+        {q:'Seni bela diri asli yang berasal dari Indonesia adalah ...',a:'Pencak Silat',d:['Karate','Taekwondo','Judo'],e:'Pencak Silat adalah warisan budaya Indonesia.'},
+        {q:'Sikap dasar tumpuan kaki yang kuat dalam pencak silat disebut ...',a:'Kuda-kuda',d:['Guling depan','Start jongkok','Passing'],e:'Kuda-kuda menjaga keseimbangan dalam pencak silat.'},
+        {q:'Pertolongan pertama pada memar ringan adalah ...',a:'Kompres dengan es / air dingin',d:['Dipijat keras','Dibiarkan kotor','Diberi pasir'],e:'Kompres dingin mengurangi bengkak memar.'},
+        {q:'Permainan kasti termasuk jenis permainan ...',a:'Bola kecil',d:['Bola besar','Renang','Senam'],e:'Kasti memakai bola berukuran kecil.'}
+      ],
+      5: [
+        {q:'Start yang digunakan pada lari jarak pendek (sprint) adalah ...',a:'Start jongkok',d:['Start melayang','Start duduk','Start tidur'],e:'Lari jarak pendek memakai start jongkok.'},
+        {q:'Lari bolak-balik (shuttle run) bertujuan melatih ...',a:'Kelincahan',d:['Kelenturan','Keseimbangan','Ketepatan'],e:'Shuttle run melatih kelincahan.'},
+        {q:'Renang gaya katak memiliki nama resmi ...',a:'Gaya dada',d:['Gaya bebas','Gaya punggung','Gaya kupu-kupu'],e:'Gaya dada gerakannya mirip katak berenang.'},
+        {q:'Zat berbahaya dalam rokok yang menyebabkan kecanduan adalah ...',a:'Nikotin',d:['Vitamin C','Kalsium','Oksigen'],e:'Nikotin dalam rokok menyebabkan kecanduan.'},
+        {q:'Cabang olahraga jalan, lari, lompat, dan lempar disebut ...',a:'Atletik',d:['Akuatik','Senam','Bela diri'],e:'Atletik adalah induk cabang olahraga.'}
+      ],
+      6: [
+        {q:'Alas empuk yang wajib digunakan saat senam lantai adalah ...',a:'Matras',d:['Lantai keramik','Rumput kering','Meja'],e:'Matras melindungi tubuh saat guling depan/belakang.'},
+        {q:'Latihan push-up berguna untuk melatih kekuatan otot ...',a:'Lengan dan dada',d:['Perut','Betis','Leher'],e:'Push-up menguatkan otot lengan dan dada.'},
+        {q:'Latihan sit-up berguna untuk melatih kekuatan otot ...',a:'Perut',d:['Lengan','Jari','Bahu'],e:'Sit-up melatih otot perut.'},
+        {q:'Masa peralihan dari anak-anak menuju remaja disebut masa ...',a:'Pubertas',d:['Balita','Lansia','Bayi'],e:'Pubertas adalah masa peralihan menuju remaja.'},
+        {q:'Istilah lain dari gerakan guling depan dalam senam lantai adalah ...',a:'Forward roll',d:['Back roll','Handstand','Cartwheel'],e:'Forward roll = guling depan.'}
+      ]
+    };
+
+    const PANCASILA_BANKS = {
+      1: [
+        {q:'Lambang negara Indonesia adalah ...',a:'Garuda Pancasila',d:['Harimau','Elang Jawa','Komodo'],e:'Lambang negara RI adalah Garuda Pancasila.'},
+        {q:'Simbol Sila ke-1 Pancasila adalah ...',a:'Bintang',d:['Rantai','Pohon Beringin','Padi dan Kapas'],e:'Sila 1 bersimbol Bintang.'},
+        {q:'Warna bendera kebangsaan Indonesia adalah ...',a:'Merah Putih',d:['Merah Biru','Hijau Putih','Kuning Merah'],e:'Sang Saka Merah Putih.'},
+        {q:'Lagu kebangsaan Indonesia berjudul ...',a:'Indonesia Raya',d:['Balonku','Pelangi','Garuda'],e:'Indonesia Raya ciptaan W.R. Supratman.'},
+        {q:'Sampah sebaiknya dibuang ke ...',a:'Tempat sampah',d:['Sungai','Lantai kelas','Jalan raya'],e:'Membuang sampah di tempatnya menjaga kebersihan.'}
+      ],
+      2: {
+        1: [
+          {q:'Lambang negara Indonesia adalah ...',a:'Garuda Pancasila',d:['Burung Merpati','Harimau Sumatera','Cenderawasih'],e:'Garuda Pancasila adalah lambang negara Indonesia.'},
+          {q:'Simbol Sila ke-1 Pancasila pada perisai Garuda adalah ...',a:'Bintang',d:['Rantai','Pohon Beringin','Kepala Banteng'],e:'Bintang melambangkan Ketuhanan Yang Maha Esa.'},
+          {q:'Simbol Sila ke-2 Pancasila (Kemanusiaan yang adil dan beradab) adalah ...',a:'Rantai',d:['Bintang','Padi dan Kapas','Pohon Beringin'],e:'Rantai emas adalah simbol Sila ke-2.'},
+          {q:'Simbol Sila ke-3 Pancasila (Persatuan Indonesia) adalah ...',a:'Pohon Beringin',d:['Kepala Banteng','Rantai','Bintang'],e:'Pohon Beringin melambangkan Persatuan Indonesia.'},
+          {q:'Simbol Sila ke-4 Pancasila adalah ...',a:'Kepala Banteng',d:['Padi dan Kapas','Bintang','Pohon Beringin'],e:'Kepala Banteng melambangkan musyawarah (Sila ke-4).'},
+          {q:'Simbol Sila ke-5 Pancasila (Keadilan sosial bagi seluruh rakyat Indonesia) adalah ...',a:'Padi dan Kapas',d:['Rantai','Kepala Banteng','Bintang'],e:'Padi dan Kapas melambangkan pangan dan sandang (keadilan).'},
+          {q:'Tulisan pada pita yang dicengkeram kaki Garuda Pancasila adalah ...',a:'Bhinneka Tunggal Ika',d:['Tut Wuri Handayani','Indonesia Raya','Merdeka atau Mati'],e:'Pita Garuda bertuliskan Bhinneka Tunggal Ika.'},
+          {q:'Arti semboyan "Bhinneka Tunggal Ika" adalah ...',a:'Berbeda-beda tetapi tetap satu jua',d:['Bersatu kita maju','Sama semua tanpa beda','Rajin pangkal pandai'],e:'Bhinneka Tunggal Ika berarti berbeda-beda tetap satu.'},
+          {q:'Berdoa sebelum belajar dan rajin beribadah adalah pengamalan Sila ke-...',a:'1 (Pertama)',d:['2 (Kedua)','3 (Ketiga)','4 (Keempat)'],e:'Beribadah dan berdoa sesuai Sila ke-1.'},
+          {q:'Bermusyawarah memilih ketua kelas adalah pengamalan Sila ke-...',a:'4 (Keempat)',d:['1 (Pertama)','2 (Kedua)','5 (Kelima)'],e:'Musyawarah sesuai Sila ke-4.'},
+          {q:'Menolong teman yang jatuh dan bersikap sopan adalah pengamalan Sila ke-...',a:'2 (Kedua)',d:['1 (Pertama)','3 (Ketiga)','4 (Keempat)'],e:'Menolong sesama sesuai Sila ke-2.'},
+          {q:'Bersikap adil kepada semua teman dan suka menabung adalah pengamalan Sila ke-...',a:'5 (Kelima)',d:['1 (Pertama)','2 (Kedua)','3 (Ketiga)'],e:'Bersikap adil dan hemat sesuai Sila ke-5.'}
+        ],
+        2: [
+          {q:'Petunjuk atau ketentuan yang dibuat untuk ditaati agar hidup tertib disebut ...',a:'Aturan / Peraturan',d:['Mainan','Hadiah','Lagu'],e:'Aturan dibuat agar hidup tertib, aman, dan rukun.'},
+          {q:'Contoh mematuhi peraturan di RUMAH adalah ...',a:'Merapikan tempat tidur dan izin sebelum bermain',d:['Datang terlambat ke sekolah','Membuang sampah di jalan','Mencoret dinding kelas'],e:'Merapikan tempat tidur adalah aturan di rumah.'},
+          {q:'Contoh mematuhi peraturan di SEKOLAH adalah ...',a:'Memakai seragam rapi dan melaksanakan piket kelas',d:['Menonton TV larut malam','Tidur di jam pelajaran','Berlari di dalam kelas'],e:'Memakai seragam rapi dan piket adalah aturan sekolah.'},
+          {q:'Contoh mematuhi peraturan di LINGKUNGAN SEKITAR adalah ...',a:'Membuang sampah pada tempatnya dan antre dengan tertib',d:['Memetik bunga taman sembarangan','Mencoret tembok tetangga','Berteriak di malam hari'],e:'Menjaga kebersihan dan mengantre adalah aturan lingkungan.'},
+          {q:'Manfaat mematuhi peraturan dalam kehidupan sehari-hari adalah ...',a:'Hidup menjadi tertib, aman, dan rukun',d:['Hidup menjadi kacau','Sering bertengkar','Dijauhi teman'],e:'Patuh aturan menciptakan ketertiban dan kerukunan.'},
+          {q:'Akibat jika kita melanggar peraturan adalah ...',a:'Merugikan diri sendiri dan orang lain',d:['Mendapat pujian','Hidup makin nyaman','Semua orang senang'],e:'Melanggar aturan membuat keadaan tidak tertib dan merugikan.'},
+          {q:'Saat guru sedang menjelaskan pelajaran di kelas, sikap yang patuh aturan adalah ...',a:'Mendengarkan dengan tenang dan tertib',d:['Mengobrol dengan teman','Berjalan-jalan di kelas','Bermain mainan'],e:'Mendengarkan guru adalah wujud disiplin di kelas.'},
+          {q:'Jika ingin pergi bermain ke rumah teman, kita harus ...',a:'Berpamitan dan meminta izin kepada orang tua',d:['Langsung pergi diam-diam','Pulang tengah malam','Tidak memberi tahu siapa pun'],e:'Meminta izin membuat orang tua tenang dan tidak khawatir.'},
+          {q:'Sikap yang harus kita tunjukkan saat melihat antrean di kantin sekolah adalah ...',a:'Ikut mengantre dengan sabar sesuai urutan',d:['Menyerobot ke paling depan','Mendorong teman','Marah-marah'],e:'Mengantre dengan tertib adalah aturan di tempat umum.'},
+          {q:'Peraturan di rumah harus dipatuhi oleh ...',a:'Seluruh anggota keluarga',d:['Hanya anak-anak','Hanya ayah saja','Tamu saja'],e:'Semua anggota keluarga wajib menaati aturan rumah.'}
+        ]
+      },
+      3: [
+        {q:'Sesuatu yang harus kita lakukan dengan penuh tanggung jawab disebut ...',a:'Kewajiban',d:['Hak','Hadiah','Keinginan'],e:'Kewajiban adalah hal yang wajib dilaksanakan.'},
+        {q:'Sesuatu yang berhak kita terima setelah melaksanakan kewajiban disebut ...',a:'Hak',d:['Kewajiban','Hukuman','Larangan'],e:'Hak diterima setelah kewajiban dijalankan.'},
+        {q:'Bekerja bersama-sama membersihkan lingkungan disebut ...',a:'Gotong royong',d:['Persaingan','Pertengkaran','Egois'],e:'Gotong royong membuat pekerjaan cepat selesai.'},
+        {q:'Rumah adat khas dari daerah Jawa adalah ...',a:'Rumah Joglo',d:['Rumah Gadang','Honai','Tongkonan'],e:'Rumah Joglo berasal dari Jawa.'},
+        {q:'Sikap saling menghargai perbedaan suku dan agama disebut ...',a:'Toleransi',d:['Egois','Sombong','Acuh'],e:'Toleransi menjaga persatuan bangsa.'}
+      ],
+      4: [
+        {q:'Norma yang memiliki sanksi paling tegas dari negara adalah norma ...',a:'Hukum',d:['Kesopanan','Kesusilaan','Kebiasaan'],e:'Norma hukum bersifat mengikat dengan sanksi tegas.'},
+        {q:'Hari Lahir Pancasila diperingati setiap tanggal ...',a:'1 Juni',d:['17 Agustus','28 Oktober','10 November'],e:'1 Juni 1945 adalah pidato Pancasila oleh Ir. Soekarno.'},
+        {q:'Mencium tangan orang tua saat berpamitan sesuai dengan norma ...',a:'Kesopanan',d:['Hukum','Lalu lintas','Ekonomi'],e:'Tata krama pergaulan termasuk norma kesopanan.'},
+        {q:'Pancasila disahkan sebagai dasar negara pada 18 Agustus 1945 oleh ...',a:'PPKI',d:['BPUPKI','KPK','OSIS'],e:'PPKI mengesahkan Pancasila dan UUD 1945.'},
+        {q:'Tujuan utama musyawarah adalah mencapai ...',a:'Mufakat',d:['Kemenangan pribadi','Keributan','Perpecahan'],e:'Musyawarah mencari kesepakatan bersama (mufakat).'}
+      ],
+      5: [
+        {q:'Hukum dasar tertulis tertinggi di Indonesia adalah ...',a:'UUD 1945',d:['Peraturan kelas','Tata tertib','Surat kabar'],e:'UUD 1945 adalah konstitusi negara RI.'},
+        {q:'Hari Sumpah Pemuda diperingati setiap tanggal ...',a:'28 Oktober',d:['1 Juni','20 Mei','17 Agustus'],e:'Sumpah Pemuda diikrarkan 28 Oktober 1928.'},
+        {q:'Kepanjangan dari NKRI adalah ...',a:'Negara Kesatuan Republik Indonesia',d:['Negara Kerajaan Republik Indonesia','Negara Kepulauan Raya Indonesia','Negara Kota Republik Indonesia'],e:'NKRI = Negara Kesatuan Republik Indonesia.'},
+        {q:'Bahasa persatuan bangsa Indonesia adalah ...',a:'Bahasa Indonesia',d:['Bahasa daerah','Bahasa asing','Bahasa isyarat saja'],e:'Bahasa Indonesia adalah bahasa persatuan.'},
+        {q:'Dasar negara dan pandangan hidup bangsa Indonesia adalah ...',a:'Pancasila',d:['Semboyan','Slogan','Lagu daerah'],e:'Pancasila adalah dasar negara RI.'}
+      ],
+      6: [
+        {q:'Asas pelaksanaan Pemilu di Indonesia disingkat ...',a:'LUBER JURDIL',d:['ADIKSIMBA','KTSP','4T'],e:'Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil.'},
+        {q:'Dalam sistem demokrasi, kedaulatan tertinggi berada di tangan ...',a:'Rakyat',d:['Satu orang saja','Raja','Asing'],e:'Demokrasi adalah pemerintahan dari, oleh, dan untuk rakyat.'},
+        {q:'Penyaring budaya asing yang masuk di era globalisasi adalah ...',a:'Nilai-nilai Pancasila',d:['Tren semata','Media sosial','Iklan'],e:'Pancasila menjadi filter budaya asing.'},
+        {q:'Bangga memakai batik dan produk dalam negeri mengamalkan Sila ke-...',a:'3 (Persatuan Indonesia)',d:['1','2','4'],e:'Cinta tanah air dan produk RI sesuai Sila ke-3.'},
+        {q:'Sikap bijak saat menggunakan internet di era globalisasi adalah ...',a:'Sopan dan memeriksa kebenaran informasi',d:['Menyebar berita bohong','Mengejek orang lain','Meniru semua tanpa saring'],e:'Literasi digital penting agar tidak terjebak hoaks.'}
+      ]
+    };
+
+    function makeIndonesianQuestion(grade, quizNum, rng, idx) {
+      let bank = ID_BANKS[grade];
+      if (grade === 2) {
+        const bab = quizNum <= 2 ? 1 : quizNum <= 4 ? 2 : quizNum <= 6 ? 3 : quizNum <= 8 ? 4 : ((idx % 4) + 1);
+        bank = ID_BANKS[2][bab];
+      }
+      const item = bank[(idx + (quizNum - 1) * 3) % bank.length];
+      const { options, answer } = buildUniqueOptions(rng, item.a, item.d);
+      return { q: item.q, options, answer, explanation: item.e };
+    }
+
+    function makePjokQuestion(grade, quizNum, rng, idx) {
+      let bank = PJOK_BANKS[grade];
+      if (grade === 2) {
+        const bab = quizNum <= 2 ? 1 : quizNum <= 4 ? 2 : quizNum <= 6 ? 3 : quizNum <= 8 ? 4 : ((idx % 4) + 1);
+        bank = PJOK_BANKS[2][bab];
+      }
+      const item = bank[(idx + (quizNum - 1) * 3) % bank.length];
+      const { options, answer } = buildUniqueOptions(rng, item.a, item.d);
+      return { q: item.q, options, answer, explanation: item.e };
+    }
+
+    function makePancasilaQuestion(grade, quizNum, rng, idx) {
+      let bank = PANCASILA_BANKS[grade];
+      if (grade === 2) {
+        const bab = quizNum <= 4 ? 1 : quizNum <= 8 ? 2 : ((idx % 2) + 1);
+        bank = PANCASILA_BANKS[2][bab];
+      }
+      const item = bank[(idx + (quizNum - 1) * 3) % bank.length];
+      const { options, answer } = buildUniqueOptions(rng, item.a, item.d);
+      return { q: item.q, options, answer, explanation: item.e };
+    }
+
+    function generateQuizPack(grade, subject, quizNum) {
+      const subMap = { matematika: 1, inggris: 2, indonesia: 3, pjok: 4, pancasila: 5 };
+      const subCode = subMap[subject] || 1;
+      const rng = mulberry32(grade * 10000 + subCode * 1000 + quizNum * 97 + 13);
+      const questions = [];
+      const used = new Set();
+
+      for (let i = 0; i < 20; i++) {
+        let qObj = null;
+        for (let attempt = 0; attempt < 15; attempt++) {
+          if (subject === 'matematika') qObj = makeMathQuestion(grade, quizNum, rng, i + attempt);
+          else if (subject === 'inggris') qObj = makeEnglishQuestion(grade, quizNum, rng, i + attempt);
+          else if (subject === 'indonesia') qObj = makeIndonesianQuestion(grade, quizNum, rng, i + attempt);
+          else if (subject === 'pjok') qObj = makePjokQuestion(grade, quizNum, rng, i + attempt);
+          else qObj = makePancasilaQuestion(grade, quizNum, rng, i + attempt);
+          if (!used.has(qObj.q)) break;
+        }
+        if (used.has(qObj.q)) qObj = { ...qObj, q: `[Soal #${i + 1}] ${qObj.q}` };
+        used.add(qObj.q);
+        questions.push(qObj);
+      }
+      return questions;
+    }
+
+    /* =========================================================================
+       5. STATE MANAGEMENT & LOCALSTORAGE
+       ========================================================================= */
+    const STORAGE_KEY = 'pintarsd_app_v3';
+    const DEFAULT_STATE = {
+      activeGrade: 2,
+      activePage: 'beranda',
+      activeSubject: 'matematika',
+      darkMode: false,
+      muted: false,
+      sidebarCollapsed: false,
+      stars: 0,
+      completedTopics: [],
+      quizHighScores: {},
+      quickMathBest: {},
+      flashcardsFlipped: 0
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    })();
+
+    let quizSession = null;
+    let flashcardIndex = 0;
+    let flashcardFlipped = false;
+    let quickMath = { active: false, mode: 'santuy', score: 0, streak: 0, timeLeft: 60, timerId: null, currentQ: null, lastResult: null };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getLevelInfo(stars) {
+      if (stars >= 300) return { name: '👑 Juara PintarSD', pct: 100 };
+      if (stars >= 180) return { name: '🌟 Bintang Kelas', pct: Math.min(100, ((stars - 180) / 120) * 100) };
+      if (stars >= 90)  return { name: '🚀 Jagoan Belajar', pct: Math.min(100, ((stars - 90) / 90) * 100) };
+      if (stars >= 30)  return { name: '🧭 Petualang Cilik', pct: Math.min(100, ((stars - 30) / 60) * 100) };
+      return { name: '🌱 Penjelajah Pemula', pct: Math.max(8, (stars / 30) * 100) };
+    }
+
+    function getBadges() {
+      const keys = Object.keys(state.quizHighScores);
+      const qCount = keys.length;
+      const perf = Object.values(state.quizHighScores).some(s => s === 100);
+      const maxQ = Math.max(0, ...Object.values(state.quickMathBest));
+      const hasPjok = keys.some(k => k.includes('-pjok-'));
+      const hasPancasila = keys.some(k => k.includes('-pancasila-'));
+      return [
+        { icon: '📖', title: 'Pembaca Rajin', desc: 'Selesaikan 3 materi belajar', unlocked: state.completedTopics.length >= 3 },
+        { icon: '🎯', title: 'Pemberani Kuis', desc: 'Selesaikan 1 paket kuis', unlocked: qCount >= 1 },
+        { icon: '💯', title: 'Nilai Sempurna', desc: 'Raih nilai 100 di kuis', unlocked: perf },
+        { icon: '⚡', title: 'Kilat Berhitung', desc: 'Benar 5 soal di Hitung Cepat', unlocked: maxQ >= 5 },
+        { icon: '🃏', title: 'Ahli Kartu 3D', desc: 'Balik 10 kartu pintar', unlocked: state.flashcardsFlipped >= 10 },
+        { icon: '⚽', title: 'Juara Bugar', desc: 'Selesaikan 1 paket kuis PJOK', unlocked: hasPjok },
+        { icon: '🦅', title: 'Tunas Pancasila', desc: 'Selesaikan 1 paket kuis Pancasila', unlocked: hasPancasila },
+        { icon: '⭐', title: 'Kolektor Bintang', desc: 'Kumpulkan 100 bintang', unlocked: state.stars >= 100 }
+      ];
+    }
+
+    function addStars(amount, reason) {
+      state.stars += amount;
+      saveState();
+      updateShell();
+      if (reason) showToast(`+${amount} ⭐ ${reason}`, 'star');
+    }
+
+    /* =========================================================================
+       6. UI CONTROLS (TOAST, MODAL, THEME, SIDEBAR, NAVIGATION)
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'star' ? '#f59e0b' : type === 'warning' ? '#f43f5e' : '#0ea5e9';
+      el.className = 'toast';
+      el.style.background = bg;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2600);
+    }
+
+    function openConfirm(title, msg, onOk) {
+      const m = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      m.classList.add('show');
+      const close = () => m.classList.remove('show');
+      document.getElementById('confirm-cancel').onclick = close;
+      document.getElementById('confirm-ok').onclick = () => { close(); onOk(); };
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
+      document.getElementById('btn-theme').textContent = state.darkMode ? '☀️' : '🌙';
+      document.getElementById('meta-theme-color').setAttribute('content', state.darkMode ? '#0b1120' : '#0ea5e9');
+    }
+
+    function toggleTheme() { state.darkMode = !state.darkMode; applyTheme(); saveState(); playSound('click'); }
+    function toggleMute() { state.muted = !state.muted; document.getElementById('btn-mute').textContent = state.muted ? '🔇' : '🔊'; saveState(); if (!state.muted) playSound('click'); }
+    function toggleFullscreen() {
+      playSound('click');
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } catch (e) { showToast('Layar penuh tidak didukung browser ini.', 'warning'); }
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (window.innerWidth > 960) {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        sb.classList.toggle('collapsed', state.sidebarCollapsed);
+      } else {
+        const open = typeof force === 'boolean' ? force : !sb.classList.contains('mobile-open');
+        sb.classList.toggle('mobile-open', open);
+        bd.classList.toggle('show', open);
+      }
+    }
+
+    const NAV_ITEMS = [
+      { id: 'beranda', label: 'Beranda', icon: '🏠' },
+      { id: 'materi', label: 'Materi', icon: '📚' },
+      { id: 'kuis', label: '10 Kuis', icon: '🎯' },
+      { id: 'flashcard', label: 'Kartu 3D', icon: '🃏' },
+      { id: 'hitung', label: 'Hitung Cepat', icon: '⚡' },
+      { id: 'prestasi', label: 'Prestasi', icon: '🏆' }
+    ];
+
+    function navigate(page, subject = null) {
+      if (quickMath.timerId) { clearInterval(quickMath.timerId); quickMath.timerId = null; quickMath.active = false; }
+      state.activePage = page;
+      if (subject) state.activeSubject = subject;
+      if (page !== 'kuis') quizSession = null;
+      flashcardIndex = 0; flashcardFlipped = false;
+      if (window.innerWidth <= 960) toggleSidebar(false);
+      playSound('click');
+      renderApp();
+    }
+
+    function setGrade(g) {
+      if (quickMath.timerId) { clearInterval(quickMath.timerId); quickMath.timerId = null; quickMath.active = false; }
+      state.activeGrade = g; quizSession = null; flashcardIndex = 0; flashcardFlipped = false;
+      saveState(); playSound('click'); renderApp();
+    }
+
+    function setSubject(s) {
+      state.activeSubject = s; quizSession = null; flashcardIndex = 0; flashcardFlipped = false;
+      saveState(); playSound('click'); renderApp();
+    }
+
+    function updateShell() {
+      const lvl = getLevelInfo(state.stars);
+      document.getElementById('header-stars').textContent = state.stars;
+      document.getElementById('sb-stars').textContent = `⭐ ${state.stars}`;
+      document.getElementById('sb-level').textContent = lvl.name;
+      document.getElementById('sb-level-bar').style.width = `${lvl.pct}%`;
+      document.getElementById('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+
+      const curNav = NAV_ITEMS.find(n => n.id === state.activePage);
+      document.getElementById('header-title').textContent = curNav ? `${curNav.icon} ${curNav.label}` : 'PintarSD';
+
+      document.getElementById('sidebar-nav').innerHTML = NAV_ITEMS.map(n => `
+        <button onclick="navigate('${n.id}')" class="sb-btn ${state.activePage === n.id ? 'active' : ''}" title="${n.label}">
+          <span style="font-size:20px;">${n.icon}</span>
+          <span class="sb-hide">${n.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('bottom-nav-grid').innerHTML = NAV_ITEMS.slice(0, 5).map(n => `
+        <button onclick="navigate('${n.id}')" class="bn-item ${state.activePage === n.id ? 'active' : ''}">
+          <span>${n.icon}</span>
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('grade-bar').innerHTML = [1, 2, 3, 4, 5, 6].map(g => `
+        <button onclick="setGrade(${g})" class="grade-pill ${state.activeGrade === g ? 'active' : ''}">Kls ${g}</button>
+      `).join('');
+    }
+
+    /* =========================================================================
+       7. PAGE RENDERERS
+       ========================================================================= */
+    function renderApp() {
+      updateShell();
+      const el = document.getElementById('app-content');
+      switch (state.activePage) {
+        case 'beranda': el.innerHTML = renderBeranda(); break;
+        case 'materi': el.innerHTML = renderMateri(); break;
+        case 'kuis': el.innerHTML = renderKuis(); break;
+        case 'flashcard': el.innerHTML = renderFlashcard(); break;
+        case 'hitung': el.innerHTML = renderHitungCepat(); break;
+        case 'prestasi': el.innerHTML = renderPrestasi(); break;
+        default: el.innerHTML = renderBeranda(); break;
+      }
+    }
+
+    function getGradeProgress(g) {
+      let total = 0, done = 0;
+      Object.keys(SUBJECTS).forEach(s => {
+        const ts = CURRICULUM[g][s].topics;
+        total += ts.length;
+        done += ts.filter(t => state.completedTopics.includes(t.id)).length;
+      });
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function getSubQuizStats(g, s) {
+      let completed = 0, sum = 0;
+      for (let q = 1; q <= 10; q++) {
+        const v = state.quizHighScores[`${g}-${s}-${q}`];
+        if (v !== undefined) { completed++; sum += v; }
+      }
+      return { completed, avg: completed ? Math.round(sum / completed) : null };
+    }
+
+    function renderSubjectTabs() {
+      return `<div class="subject-tabs">${Object.values(SUBJECTS).map(s => `
+        <button onclick="setSubject('${s.id}')" class="btn ${state.activeSubject === s.id ? s.btnCls : 'btn-soft'}">
+          <span>${s.icon}</span><span>${s.name}</span>
+        </button>
+      `).join('')}</div>`;
+    }
+
+    /* --- BERANDA --- */
+    function renderBeranda() {
+      const g = state.activeGrade;
+      const lvl = getLevelInfo(state.stars);
+      const prog = getGradeProgress(g);
+      return `
+        <div class="stack animate-pop">
+          <div class="hero-banner">
+            <div style="max-width: 560px;">
+              <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 10px;">${lvl.name} • Kelas ${g} SD</span>
+              <h2 style="font-size: 28px; line-height: 1.2;">Halo, Semangat Belajar Hari Ini! 🌟</h2>
+              <p style="opacity: 0.92; margin-top: 8px; font-size: 14px;">Belajar Matematika, Bahasa Inggris, Bahasa Indonesia, PJOK, dan Pendidikan Pancasila 100% Offline dengan 10 Paket Kuis (200 soal per mapel)!</p>
+              <div class="row mt-4" style="flex-wrap: wrap;">
+                <button onclick="navigate('materi','matematika')" class="btn btn-white">📚 Mulai Belajar</button>
+                <button onclick="navigate('kuis','matematika')" class="btn btn-amber">🎯 Kerjakan 10 Kuis</button>
+              </div>
+            </div>
+            <div style="background: rgba(255,255,255,0.16); padding: 16px; border-radius: 18px; min-width: 220px; flex: 1; max-width: 280px;">
+              <div class="row-between text-xs" style="font-weight: 800; margin-bottom: 8px;">
+                <span>Progres Materi Kls ${g}</span><span>${prog.pct}%</span>
+              </div>
+              <div class="progress-track" style="background: rgba(255,255,255,0.28);">
+                <div class="progress-fill" style="width: ${prog.pct}%; background: #fde047;"></div>
+              </div>
+              <div class="text-xs mt-2" style="opacity: 0.9;">${prog.done} dari ${prog.total} bab selesai</div>
+            </div>
+          </div>
+
+          <h3 style="font-size: 20px;">📚 5 Mata Pelajaran — Kelas ${g}</h3>
+          <div class="grid-3">
+            ${Object.values(SUBJECTS).map(s => {
+              const st = getSubQuizStats(g, s.id);
+              const d = CURRICULUM[g][s.id];
+              return `
+                <div class="card stack" style="justify-content: space-between;">
+                  <div>
+                    <div class="row-between mb-3">
+                      <div style="width:46px;height:46px;border-radius:14px;background:${s.grad};display:flex;align-items:center;justify-content:center;font-size:24px;">${s.icon}</div>
+                      <span class="badge ${s.badgeCls}">Kelas ${g}</span>
+                    </div>
+                    <h4 style="font-size: 19px;">${s.name}</h4>
+                    <p class="text-sm text-muted mt-2">${d.topics.length} bab materi • <strong>10 Kuis (200 Soal)</strong></p>
+                    <div class="row-between text-xs text-muted mt-3 mb-2" style="font-weight:700;">
+                      <span>Kuis: ${st.completed}/10</span><span>Rata-rata: ${st.avg ?? '-'}</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${st.completed * 10}%; background:${s.grad};"></div></div>
+                  </div>
+                  <div class="grid-2" style="gap: 8px;">
+                    <button onclick="navigate('materi','${s.id}')" class="btn btn-soft btn-sm">📚 Materi</button>
+                    <button onclick="navigate('kuis','${s.id}')" class="btn ${s.btnCls} btn-sm">🎯 10 Kuis</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid-2">
+            <div onclick="navigate('flashcard')" class="card row" style="cursor:pointer;">
+              <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">🃏</div>
+              <div><h4 style="font-size:17px;">Kartu Pintar 3D</h4><p class="text-sm text-muted">Flashcard bolak-balik rumus & kosakata.</p></div>
+            </div>
+            <div onclick="navigate('hitung')" class="card row" style="cursor:pointer;">
+              <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">⚡</div>
+              <div><h4 style="font-size:17px;">Hitung Cepat</h4><p class="text-sm text-muted">Latihan berhitung cepat sesuai Kelas ${g}.</p></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- MATERI --- */
+    function toggleTopicComplete(id) {
+      const i = state.completedTopics.indexOf(id);
+      if (i === -1) { state.completedTopics.push(id); playSound('correct'); addStars(10, 'Materi selesai!'); }
+      else { state.completedTopics.splice(i, 1); playSound('click'); saveState(); }
+      renderApp();
+    }
+
+    function renderMateri() {
+      const g = state.activeGrade, s = SUBJECTS[state.activeSubject];
+      const topics = CURRICULUM[g][s.id].topics;
+      return `
+        <div class="stack animate-pop">
+          ${renderSubjectTabs()}
+          <div class="card row-between">
+            <div>
+              <h2 style="font-size:22px;">${s.icon} Materi ${s.name} — Kelas ${g}</h2>
+              <p class="text-sm text-muted">Pelajari ringkasan, contoh, dan tips sebelum mengerjakan kuis.</p>
+            </div>
+            <button onclick="navigate('kuis','${s.id}')" class="btn ${s.btnCls}">🎯 Ke 10 Kuis</button>
+          </div>
+          ${topics.map((t, i) => {
+            const done = state.completedTopics.includes(t.id);
+            return `
+              <div class="card stack" style="${done ? 'border-color:#10b981;' : ''}">
+                <div class="row-between">
+                  <div class="row">
+                    <div style="width:46px;height:46px;border-radius:14px;background:${s.grad};display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${t.icon}</div>
+                    <div>
+                      <div class="text-xs text-muted" style="font-weight:800;">BAB ${i + 1} • KELAS ${g}</div>
+                      <h3 style="font-size:19px;">${t.title}</h3>
+                    </div>
+                  </div>
+                  <button onclick="toggleTopicComplete('${t.id}')" class="btn btn-sm ${done ? 'btn-emerald' : 'btn-soft'}">
+                    ${done ? '✅ Sudah Paham' : '☑️ Tandai Selesai (+10 ⭐)'}
+                  </button>
+                </div>
+                <p style="font-size:15px;">${t.summary}</p>
+                <div style="background:var(--surface-2);padding:14px;border-radius:16px;border:1px solid var(--border);">
+                  <div class="text-xs" style="font-weight:800;color:var(--primary);margin-bottom:8px;">📌 CONTOH NYATA:</div>
+                  <div class="stack" style="gap:8px;">
+                    ${t.examples.map(ex => `
+                      <div class="row-between" style="font-size:14px;font-weight:700;">
+                        <span>• ${ex.text}</span>
+                        ${ex.en ? `<button onclick="speakEnglish('${ex.en.replace(/'/g, "\\'")}')" class="btn btn-emerald btn-sm">Dengarkan 🔊</button>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div style="background:rgba(245,158,11,0.12);padding:12px 14px;border-radius:14px;font-size:13px;">
+                  💡 <strong>Tips Belajar:</strong> ${t.tip}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* --- 10 PAKET KUIS × 20 SOAL --- */
+    function startQuiz(num = 1) {
+      const g = state.activeGrade, s = state.activeSubject;
+      const qs = generateQuizPack(g, s, num);
+      quizSession = { grade: g, subject: s, quizNum: num, themeTitle: QUIZ_THEMES[g][s][num - 1] || `Kuis ${num}`, questions: qs, current: 0, score: 0, answers: Array(20).fill(null), finished: false };
+      playSound('click');
+      renderApp();
+    }
+
+    function answerQuiz(idx) {
+      if (!quizSession || quizSession.answers[quizSession.current] !== null) return;
+      quizSession.answers[quizSession.current] = idx;
+      if (idx === quizSession.questions[quizSession.current].answer) { quizSession.score++; playSound('correct'); }
+      else playSound('wrong');
+      renderApp();
+    }
+
+    function jumpQuiz(i) { if (!quizSession) return; quizSession.current = i; playSound('click'); renderApp(); }
+
+    function nextQuiz() {
+      if (!quizSession) return;
+      if (quizSession.current + 1 < 20) { quizSession.current++; playSound('click'); renderApp(); }
+      else finishQuiz();
+    }
+
+    function finishQuiz() {
+      if (!quizSession || quizSession.finished) return;
+      quizSession.finished = true;
+      const pct = Math.round((quizSession.score / 20) * 100);
+      const key = `${quizSession.grade}-${quizSession.subject}-${quizSession.quizNum}`;
+      if (pct > (state.quizHighScores[key] || 0)) state.quizHighScores[key] = pct;
+      const earned = Math.max(5, Math.round(quizSession.score * 1.5)) + (pct === 100 ? 20 : pct >= 70 ? 10 : 0);
+      addStars(earned, `Kuis ${quizSession.quizNum} selesai (${pct}/100)`);
+      if (pct >= 70) { playSound('fanfare'); launchConfetti(); }
+      renderApp();
+    }
+
+    const starRating = s => s === undefined ? '☆☆☆' : s >= 90 ? '⭐⭐⭐' : s >= 70 ? '⭐⭐☆' : s > 0 ? '⭐☆☆' : '☆☆☆';
+
+    function renderKuis() {
+      const g = state.activeGrade, s = SUBJECTS[state.activeSubject];
+
+      // 1) Peta 10 Kuis
+      if (!quizSession) {
+        const themes = QUIZ_THEMES[g][s.id];
+        const st = getSubQuizStats(g, s.id);
+        return `
+          <div class="stack animate-pop">
+            ${renderSubjectTabs()}
+            <div class="card">
+              <div class="row-between mb-3">
+                <div>
+                  <h2 style="font-size:22px;">🗺️ Peta 10 Kuis — ${s.name} Kelas ${g}</h2>
+                  <p class="text-sm text-muted">Setiap kuis berisi <strong>20 soal unik</strong> & pembahasan (Total 200 soal).</p>
+                </div>
+                <span class="badge ${s.badgeCls}" style="font-size:13px;padding:6px 12px;">${st.completed}/10 Selesai</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${st.completed * 10}%;background:${s.grad};"></div></div>
+            </div>
+            <div class="grid-4">
+              ${themes.map((title, idx) => {
+                const n = idx + 1, best = state.quizHighScores[`${g}-${s.id}-${n}`], done = best !== undefined, pass = done && best >= 70;
+                return `
+                  <div class="card stack" style="justify-content:space-between;${pass ? 'border-color:#10b981;' : ''}">
+                    <div>
+                      <div class="row-between mb-2">
+                        <span class="badge ${s.badgeCls}">Kuis ${n}</span>
+                        <span class="badge" style="background:var(--surface-2);color:var(--text-muted);">20 Soal</span>
+                      </div>
+                      <h4 style="font-size:16px;line-height:1.3;margin-bottom:8px;">${title}</h4>
+                      <div class="row-between text-xs" style="font-weight:800;">
+                        <span style="color:${pass ? '#10b981' : done ? '#f59e0b' : 'var(--text-muted)'};">${pass ? '✅ Lulus' : done ? '📝 Dicoba' : '⭕ Baru'}</span>
+                        <span style="color:#f59e0b;">${starRating(best)}</span>
+                      </div>
+                      ${done ? `<div class="text-xs mt-2" style="font-weight:800;">Skor Terbaik: <span style="color:var(--primary);">${best}/100</span></div>` : ''}
+                    </div>
+                    <button onclick="startQuiz(${n})" class="btn ${s.btnCls} btn-sm w-full">${done ? '🔄 Ulangi' : '🚀 Mulai Kuis ' + n}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2) Hasil Akhir + Review Salah
+      if (quizSession.finished) {
+        const pct = Math.round((quizSession.score / 20) * 100);
+        const wrong = quizSession.questions.map((q, i) => ({ q, i, c: quizSession.answers[i] })).filter(x => x.c !== x.q.answer);
+        return `
+          <div class="stack animate-pop" style="max-width:760px;margin:0 auto;">
+            <div class="card" style="text-align:center;padding:30px;">
+              <div style="font-size:56px;">${pct === 100 ? '🏆' : pct >= 70 ? '🎉' : '💪'}</div>
+              <div class="text-xs text-muted" style="font-weight:800;">KUIS ${quizSession.quizNum} • ${quizSession.themeTitle}</div>
+              <h2 style="font-size:32px;margin:6px 0;">Nilai Kamu: ${pct}/100</h2>
+              <div style="font-size:24px;margin-bottom:6px;">${starRating(pct)}</div>
+              <p class="text-muted" style="font-weight:700;margin-bottom:20px;">Benar ${quizSession.score} dari 20 soal</p>
+              <div class="row" style="justify-content:center;flex-wrap:wrap;">
+                <button onclick="quizSession=null;renderApp();" class="btn btn-soft">🗺️ Peta 10 Kuis</button>
+                <button onclick="startQuiz(${quizSession.quizNum})" class="btn btn-amber">🔄 Ulangi</button>
+                ${quizSession.quizNum < 10 ? `<button onclick="startQuiz(${quizSession.quizNum + 1})" class="btn ${s.btnCls}">➡️ Kuis ${quizSession.quizNum + 1}</button>` : ''}
+              </div>
+            </div>
+            ${wrong.length ? `
+              <div class="card stack">
+                <h3 style="color:#f43f5e;">📝 Review Soal yang Masih Salah (${wrong.length} Soal)</h3>
+                ${wrong.map(x => `
+                  <div style="padding:14px;border-radius:16px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.25);font-size:14px;">
+                    <div style="font-weight:800;">No. ${x.i + 1}: ${x.q.q}</div>
+                    <div style="color:#f43f5e;font-weight:700;margin-top:4px;">Jawabanmu: ${x.c !== null ? x.q.options[x.c] : 'Belum dijawab'}</div>
+                    <div style="color:#10b981;font-weight:700;">Benar: ${x.q.options[x.q.answer]}</div>
+                    <div class="text-muted mt-2"><strong>Pembahasan:</strong> ${x.q.explanation}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // 3) Halaman Pengerjaan 20 Soal
+      const q = quizSession.questions[quizSession.current];
+      const chosen = quizSession.answers[quizSession.current];
+      const answeredCount = quizSession.answers.filter(a => a !== null).length;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      return `
+        <div class="stack animate-pop" style="max-width:760px;margin:0 auto;">
+          <div class="card row-between" style="padding:12px 16px;">
+            <button onclick="quizSession=null;renderApp();" class="btn btn-soft btn-sm">⬅️ Peta</button>
+            <strong style="font-size:14px;">Kuis ${quizSession.quizNum}: ${quizSession.themeTitle}</strong>
+            <span class="badge badge-emerald">✅ Benar: ${quizSession.score}/20</span>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <div class="row-between text-xs text-muted mb-2" style="font-weight:700;">
+              <span>Navigator Soal (${answeredCount}/20 Dijawab)</span>
+              <span>🟢 Benar • 🔴 Salah</span>
+            </div>
+            <div class="quiz-nav-grid">
+              ${quizSession.questions.map((it, i) => {
+                const a = quizSession.answers[i];
+                const cls = a === null ? '' : a === it.answer ? 'correct' : 'wrong';
+                return `<button onclick="jumpQuiz(${i})" class="q-pill ${cls} ${i === quizSession.current ? 'current' : ''}">${i + 1}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <div class="text-xs" style="font-weight:800;color:var(--primary);">SOAL ${quizSession.current + 1} DARI 20</div>
+                <h3 style="font-size:21px;margin-top:4px;line-height:1.35;">${q.q}</h3>
+              </div>
+              ${q.speakText ? `<button onclick="speakEnglish('${q.speakText.replace(/'/g, "\\'")}')" class="btn btn-emerald btn-sm">Dengarkan 🔊</button>` : ''}
+            </div>
+
+            <div class="grid-2">
+              ${q.options.map((opt, i) => {
+                let cls = '';
+                if (chosen !== null) {
+                  if (i === q.answer) cls = 'opt-correct';
+                  else if (i === chosen) cls = 'opt-wrong';
+                }
+                return `
+                  <button onclick="answerQuiz(${i})" ${chosen !== null ? 'disabled' : ''} class="opt-btn ${cls}">
+                    <span class="opt-letter">${letters[i]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${chosen !== null ? `
+              <div style="padding:14px;border-radius:16px;background:${chosen === q.answer ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)'};font-size:14px;">
+                <div style="font-weight:800;margin-bottom:4px;">${chosen === q.answer ? '✅ Benar Sekali!' : '❌ Kurang Tepat!'}</div>
+                <div><strong>Pembahasan:</strong> ${q.explanation}</div>
+              </div>
+              <div class="row-between">
+                ${answeredCount === 20 ? `<button onclick="finishQuiz()" class="btn btn-amber">🏁 Selesai & Lihat Nilai</button>` : '<div></div>'}
+                <button onclick="nextQuiz()" class="btn ${s.btnCls}">${quizSession.current < 19 ? 'Soal Berikutnya ➡️' : 'Lihat Hasil Akhir 🏆'}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- KARTU PINTAR 3D --- */
+    function flipCard() {
+      flashcardFlipped = !flashcardFlipped;
+      playSound('flip');
+      if (flashcardFlipped) { state.flashcardsFlipped++; saveState(); }
+      renderApp();
+    }
+    function moveCard(d) {
+      const len = CURRICULUM[state.activeGrade][state.activeSubject].flashcards.length;
+      flashcardIndex = (flashcardIndex + d + len) % len;
+      flashcardFlipped = false;
+      playSound('click');
+      renderApp();
+    }
+    function renderFlashcard() {
+      const s = SUBJECTS[state.activeSubject];
+      const cards = CURRICULUM[state.activeGrade][s.id].flashcards;
+      const c = cards[flashcardIndex] || cards[0];
+      return `
+        <div class="stack animate-pop">
+          ${renderSubjectTabs()}
+          <div class="stack" style="max-width:480px;margin:0 auto;width:100%;">
+            <div class="row-between text-sm text-muted" style="font-weight:700;">
+              <span>Kartu ${flashcardIndex + 1} dari ${cards.length}</span>
+              <span>Ketuk kartu untuk membalik 👆</span>
+            </div>
+            <div class="fc-scene" onclick="flipCard()">
+              <div class="fc-card ${flashcardFlipped ? 'flipped' : ''}">
+                <div class="fc-face fc-front" style="background:${s.grad};">
+                  <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:12px;">PERTANYAAN</span>
+                  <div class="font-display" style="font-size:32px;font-weight:700;">${c.front}</div>
+                  <div class="text-sm mt-3" style="opacity:0.9;">💡 ${c.hint}</div>
+                  ${c.speakText ? `<button onclick="event.stopPropagation();speakEnglish('${c.speakText.replace(/'/g, "\\'")}')" class="btn btn-sm mt-3" style="background:rgba(255,255,255,0.25);color:#fff;">Dengarkan 🔊</button>` : ''}
+                </div>
+                <div class="fc-face fc-back">
+                  <span class="badge badge-emerald" style="margin-bottom:12px;">JAWABAN</span>
+                  <div class="font-display" style="font-size:28px;font-weight:700;">${c.back}</div>
+                  ${c.speakText ? `<button onclick="event.stopPropagation();speakEnglish('${c.speakText.replace(/'/g, "\\'")}')" class="btn btn-emerald btn-sm mt-4">Dengarkan 🔊</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <button onclick="moveCard(-1)" class="btn btn-soft" style="flex:1;">⬅️ Sebelumnya</button>
+              <button onclick="flipCard()" class="btn btn-amber">🔄 Balik</button>
+              <button onclick="moveCard(1)" class="btn btn-soft" style="flex:1;">Berikutnya ➡️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- HITUNG CEPAT --- */
+    const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    function genQuickQ(g) {
+      let text = '', ans = 0;
+      if (g === 1) { const a = rInt(2, 12), b = rInt(1, 8); text = `${a} + ${b} = ?`; ans = a + b; }
+      else if (g === 2) {
+        // Khusus Kelas 2: Penjumlahan & Pengurangan hingga 100
+        if (Math.random() < 0.5) {
+          const a = rInt(15, 65), b = rInt(10, 99 - a);
+          text = `${a} + ${b} = ?`; ans = a + b;
+        } else {
+          const a = rInt(35, 99), b = rInt(10, a - 5);
+          text = `${a} - ${b} = ?`; ans = a - b;
+        }
+      }
+      else if (g === 3) { const a = rInt(4, 10), b = rInt(3, 10); text = `${a} × ${b} = ?`; ans = a * b; }
+      else if (g === 4) { const a = rInt(4, 12), b = rInt(3, 8), c = rInt(5, 20); text = `(${a}×${b}) + ${c} = ?`; ans = a * b + c; }
+      else if (g === 5) { const s = rInt(2, 6); text = `Kubus s=${s}, V = ?`; ans = s * s * s; }
+      else { const a = rInt(-12, -2), b = rInt(4, 20); text = `(${a}) + ${b} = ?`; ans = a + b; }
+      const opts = new Set([ans]);
+      while (opts.size < 4) { const cand = ans + rInt(-8, 8); if (g <= 5 && cand < 0) continue; opts.add(cand); }
+      return { text, ans, options: Array.from(opts).sort(() => Math.random() - 0.5) };
+    }
+
+    function startQuickMath(mode) {
+      if (quickMath.timerId) clearInterval(quickMath.timerId);
+      quickMath = { active: true, mode, score: 0, streak: 0, timeLeft: 60, timerId: null, currentQ: genQuickQ(state.activeGrade), lastResult: null };
+      if (mode === 'timed') {
+        quickMath.timerId = setInterval(() => {
+          quickMath.timeLeft--;
+          const el = document.getElementById('qm-timer');
+          if (el) el.textContent = `⏱️ ${quickMath.timeLeft}d`;
+          if (quickMath.timeLeft <= 0) finishQuickMath();
+        }, 1000);
+      }
+      playSound('click'); renderApp();
+    }
+
+    function answerQuickMath(val) {
+      if (!quickMath.active) return;
+      if (val === quickMath.currentQ.ans) {
+        quickMath.score++; quickMath.streak++; quickMath.lastResult = 'correct'; playSound('correct');
+        const k = String(state.activeGrade);
+        if (quickMath.score > (state.quickMathBest[k] || 0)) { state.quickMathBest[k] = quickMath.score; saveState(); }
+      } else { quickMath.streak = 0; quickMath.lastResult = 'wrong'; playSound('wrong'); }
+      quickMath.currentQ = genQuickQ(state.activeGrade);
+      renderApp();
+    }
+
+    function finishQuickMath() {
+      if (quickMath.timerId) { clearInterval(quickMath.timerId); quickMath.timerId = null; }
+      quickMath.active = false;
+      if (quickMath.score > 0) { addStars(quickMath.score * 2, `Hitung Cepat (${quickMath.score} benar)`); if (quickMath.score >= 5) { playSound('fanfare'); launchConfetti(); } }
+      renderApp();
+    }
+
+    function renderHitungCepat() {
+      const g = state.activeGrade, best = state.quickMathBest[String(g)] || 0;
+      if (!quickMath.active) {
+        return `
+          <div class="card stack animate-pop" style="max-width:520px;margin:0 auto;text-align:center;padding:30px;">
+            <div style="font-size:52px;">⚡</div>
+            <h2 style="font-size:28px;">Hitung Cepat — Kelas ${g}</h2>
+            <p class="text-muted text-sm">Asah kecepatan berhitung matematika sesuai level kelasmu!</p>
+            <div><span class="badge badge-sky" style="font-size:13px;padding:6px 14px;">🏆 Rekor Kelas ${g}: ${best} Benar</span></div>
+            <div class="grid-2 mt-2">
+              <button onclick="startQuickMath('santuy')" class="btn btn-emerald" style="padding:16px;">🌿 Mode Santai</button>
+              <button onclick="startQuickMath('timed')" class="btn btn-rose" style="padding:16px;">⏱️ Tantangan 60 Detik</button>
+            </div>
+          </div>
+        `;
+      }
+      const q = quickMath.currentQ;
+      return `
+        <div class="stack animate-pop" style="max-width:520px;margin:0 auto;">
+          <div class="card row-between" style="padding:12px 18px;font-weight:800;">
+            <span style="color:#10b981;">✅ Skor: ${quickMath.score}</span>
+            <span style="color:#f59e0b;">🔥 Streak: ${quickMath.streak}</span>
+            ${quickMath.mode === 'timed' ? `<span id="qm-timer" style="color:#f43f5e;">⏱️ ${quickMath.timeLeft}d</span>` : `<button onclick="finishQuickMath()" class="btn btn-rose btn-sm">Selesai</button>`}
+          </div>
+          <div class="card stack" style="text-align:center;padding:28px;border-width:2px;border-color:${quickMath.lastResult === 'correct' ? '#10b981' : quickMath.lastResult === 'wrong' ? '#f43f5e' : 'var(--border)'};">
+            <div class="text-xs text-muted" style="font-weight:800;">MATEMATIKA KELAS ${g}</div>
+            <div class="font-display" style="font-size:38px;font-weight:700;margin:8px 0;">${q.text}</div>
+            <div class="grid-2">
+              ${q.options.map(o => `<button onclick="answerQuickMath(${o})" class="btn btn-soft" style="font-size:22px;padding:16px;">${o}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- PRESTASI & PROGRES --- */
+    function resetAllProgress() {
+      openConfirm('Reset Semua Progres?', 'Semua bintang, materi selesai, skor 10 kuis, dan lencana akan dikembalikan ke 0. Lanjutkan?', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = { ...DEFAULT_STATE, darkMode: state.darkMode, muted: state.muted };
+        saveState();
+        showToast('Progres berhasil direset.', 'info');
+        renderApp();
+      });
+    }
+
+    function renderPrestasi() {
+      const lvl = getLevelInfo(state.stars), badges = getBadges();
+      return `
+        <div class="stack animate-pop">
+          <div class="grid-3">
+            <div class="card"><div class="text-xs text-muted" style="font-weight:800;">TOTAL BINTANG</div><div class="font-display" style="font-size:30px;color:#f59e0b;">⭐ ${state.stars}</div><div class="text-xs text-muted">${lvl.name}</div></div>
+            <div class="card"><div class="text-xs text-muted" style="font-weight:800;">MATERI SELESAI</div><div class="font-display" style="font-size:30px;color:var(--primary);">📚 ${state.completedTopics.length} Bab</div><div class="text-xs text-muted">Kelas 1–6 SD</div></div>
+            <div class="card"><div class="text-xs text-muted" style="font-weight:800;">LENCANA</div><div class="font-display" style="font-size:30px;color:var(--indigo);">🏆 ${badges.filter(b => b.unlocked).length}/${badges.length}</div><div class="text-xs text-muted">Koleksi prestasi</div></div>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-3">🏅 Koleksi Lencana</h3>
+            <div class="grid-3">
+              ${badges.map(b => `
+                <div style="padding:14px;border-radius:16px;text-align:center;border:1px solid ${b.unlocked ? '#fbbf24' : 'var(--border)'};background:${b.unlocked ? 'rgba(245,158,11,0.1)' : 'var(--surface-2)'};opacity:${b.unlocked ? 1 : 0.5};">
+                  <div style="font-size:30px;">${b.icon}</div>
+                  <div style="font-weight:800;font-size:14px;margin-top:4px;">${b.title}</div>
+                  <div class="text-xs text-muted">${b.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h3>📊 Progres Kelas 1–6</h3>
+              <button onclick="resetAllProgress()" class="btn btn-rose btn-sm">🗑️ Reset Progres</button>
+            </div>
+            ${[1, 2, 3, 4, 5, 6].map(g => {
+              const p = getGradeProgress(g);
+              const m = getSubQuizStats(g, 'matematika').completed, e = getSubQuizStats(g, 'inggris').completed, id = getSubQuizStats(g, 'indonesia').completed;
+              const pj = getSubQuizStats(g, 'pjok').completed, pp = getSubQuizStats(g, 'pancasila').completed;
+              return `
+                <div class="row-between" style="padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);">
+                  <div class="row">
+                    <button onclick="setGrade(${g});navigate('beranda')" class="btn btn-primary btn-sm" style="width:36px;height:36px;padding:0;">${g}</button>
+                    <div><strong style="font-size:14px;">Kelas ${g} SD</strong><div class="text-xs text-muted">Materi: ${p.done}/${p.total} (${p.pct}%)</div></div>
+                  </div>
+                  <div class="row" style="flex-wrap:wrap;">
+                    <span class="badge badge-sky">🔢 ${m}/10</span>
+                    <span class="badge badge-violet">🇬🇧 ${e}/10</span>
+                    <span class="badge badge-emerald">📖 ${id}/10</span>
+                    <span class="badge badge-orange">⚽ ${pj}/10</span>
+                    <span class="badge badge-rose">🦅 ${pp}/10</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION & SPLASH SCREEN DISMISS
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderApp();
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        if (sp) sp.classList.add('hide');
+      }, 700);
+    });
+  </script>
+</body>
+</html>

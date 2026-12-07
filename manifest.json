@@ -1,0 +1,18 @@
+{
+  "name": "PintarSD — Aplikasi Belajar Anak SD (Kelas 1–6)",
+  "short_name": "PintarSD",
+  "description": "Aplikasi belajar interaktif Matematika, Bahasa Inggris, Bahasa Indonesia, PJOK, dan Pendidikan Pancasila untuk SD Kelas 1–6 dengan 6.000 soal kuis.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f9ff",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
